@@ -2940,7 +2940,7 @@ function renderGim() {
   const box = document.getElementById('gimBox');
   if (!box)
     return;
-  const dl = sfxDlg.querySelector('.dlg'), top = dl ? dl.scrollTop : 0;
+  const dl = sfxDlg.querySelector('#setSub .sc'), top = dl ? dl.scrollTop : 0;
   box.innerHTML = '';
   const mh = document.createElement('div');
   mh.style.cssText = 'color:#8af;font:var(--fw-b) 14px system-ui,sans-serif';
@@ -4553,7 +4553,7 @@ function renderSnd() {
   if (!bgmBox || !seBox)
     return;
   renderTv();
-  const dl = sfxDlg.querySelector('.dlg'), top = dl ? dl.scrollTop : 0;
+  const dl = sfxDlg.querySelector('#setSub .sc'), top = dl ? dl.scrollTop : 0;
   bgmBox.innerHTML = '';
   seBox.innerHTML = '';
   SND_CATS.forEach(([k, t]) => {
@@ -4583,7 +4583,9 @@ function setHub() {
   sfxMsg.textContent = '';
   $('hubMsg').textContent = '';
   $('setDlg').classList.add('hub');
-  $('setDlg').scrollTop = 0;
+  document.querySelectorAll('#setDlg .sc').forEach(e => {
+    e.scrollTop = 0;
+  });
 }
 function setPage(p) {
   const [title, id] = SET_PAGES[p];
@@ -4592,7 +4594,9 @@ function setPage(p) {
   });
   $('subTitle').textContent = title;
   $('setDlg').classList.remove('hub');
-  $('setDlg').scrollTop = 0;
+  document.querySelectorAll('#setDlg .sc').forEach(e => {
+    e.scrollTop = 0;
+  });
 }
 function openSfx() {
   allDisarm();

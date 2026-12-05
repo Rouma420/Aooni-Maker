@@ -509,7 +509,7 @@ input.dt {
 .favBtn {
   position:absolute;
   right:calc(8 * var(--u));
-  top:42%;
+  top:28%;
   z-index:6;
   width:calc(54 * var(--u));
   height:calc(54 * var(--u));

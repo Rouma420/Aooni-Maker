@@ -1653,7 +1653,10 @@ button.mimg {
   font:var(--fw-b) calc(30 * var(--u))/calc(40 * var(--u)) system-ui,sans-serif;
 }
 #edMenu.top .mr {
-  gap:0 !important;
+  gap:calc(20 * var(--u)) !important;
+}
+#edMenu:not(.top) .mr {
+  gap:calc(16 * var(--u));
 }
 #edMenu.top .mr .tl {
   width:100% !important;
@@ -1695,4 +1698,13 @@ button.mimg {
 #edMenu:not(.top) .szl {
   font-size:calc(18 * var(--u));
   margin-bottom:calc(4 * var(--u));
+}
+
+/* 編集メニューの最初の画面：ボタン同士の間隔を基本設定と同じに */
+#edMenu.top .mr {
+  gap:calc(20 * var(--u)) !important;
+}
+.ltc.sel {
+  outline:calc(4 * var(--u)) solid #8af;
+  outline-offset:calc(2 * var(--u));
 }

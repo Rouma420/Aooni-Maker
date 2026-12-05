@@ -41,7 +41,10 @@ resize();
 let oniSk = null, dmSk = null;
 const bullets = [];
 let dmT = 0, dmV = 0, dmSnds = [];
-const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '' };
+const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '', lt: false, ln: 8, lc: '#ff0' };
+const LT_COLORS = ['#ff0', '#fa0', '#0ff', '#a0f', '#f0a', '#fff', '#0f0'];
+const LT_WARN = 1000, LT_FLASH = 300, LT_R = 5, LT_CYCLE = 2000, LT_SPREAD = 500;
+const strikes = [];
 const DM_LIFE = 10000;
 const player = { x: 0 * TILE + HALF, y: 0 * TILE + HALF, tx: 0, ty: 0, moving: false, face: 0, anim: 0 };
 let slide = false, moveD = [0, 0]; // 氷の床：滑走中は操作不能
@@ -126,7 +129,7 @@ const cN = (v, a, b, d) => {
   return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d;
 };
 const dsN = v => Math.round(cN(v, .5, 30, 4) * 2) / 2, dsOld = v => Math.round(cN(v, 1, 12, 3) * 1.25 * 2) / 2;
-const mkOni = (p, ver) => ({ s: p.length > 2 ? cS(p[2]) : ONI_SPEED, m: p[4] === 1 ? 1 : 0, ax: p[5] === 1 ? 1 : 0, db: p[6] === 1 ? 1 : 0, dn: Math.round(cN(p[7], 1, 36, 16)), di: cN(p[8], .1, 10, 1.5), ds: ver >= 5 ? dsN(p[9]) : dsOld(p[9]), k: p.length > 10 ? String(p[10] || '') : null, w: p[11] === 1 ? 1 : 0, bk: p.length > 12 ? String(p[12] || '') : null, bs: p.length > 13 ? String(p[13] || '') : null, at: p.length > 14 ? Math.round(cN(p[14], 0, 999, 0)) : 0, lp: p.length > 15 ? Math.round(cN(p[15], 0, 999, 0)) : 0 });
+const mkOni = (p, ver) => ({ s: p.length > 2 ? cS(p[2]) : ONI_SPEED, m: p[4] === 1 ? 1 : 0, ax: p[5] === 1 ? 1 : 0, db: p[6] === 1 ? 1 : 0, dn: Math.round(cN(p[7], 1, 36, 16)), di: cN(p[8], .1, 10, 1.5), ds: ver >= 5 ? dsN(p[9]) : dsOld(p[9]), k: p.length > 10 ? String(p[10] || '') : null, w: p[11] === 1 ? 1 : 0, bk: p.length > 12 ? String(p[12] || '') : null, bs: p.length > 13 ? String(p[13] || '') : null, at: p.length > 14 ? Math.round(cN(p[14], 0, 999, 0)) : 0, lp: p.length > 15 ? Math.round(cN(p[15], 0, 999, 0)) : 0, lt: p.length > 16 ? Math.round(cN(p[16], 0, 36, 0)) : 0, lc: p.length > 17 && LT_COLORS.includes(String(p[17])) ? String(p[17]) : '#ff0' });
 // ==========================================================
 // エディタ状態・レイヤー・取り消し（Undo）履歴
 // ==========================================================
@@ -559,7 +562,7 @@ function startDeath() {
 // ==========================================================
 
 function mkOniRt(x, y, v, atMs, noWait) {
-  return { sw: noWait ? 0 : SPAWN_MS, tx: x, ty: y, x: x * TILE + HALF, y: y * TILE + HALF, moving: false, face: 0, anim: 0, dir: 1, dt: (v.di || 0) * 1000, dv: 0, s: v.s, m: v.m, ax: v.ax, db: v.db, dn: v.dn, di: v.di, ds: v.ds, k: v.k, w: v.w, bk: v.bk, bs: v.bs, at: atMs, lo: v.lp > 0 ? 1 : 0 };
+  return { sw: noWait ? 0 : SPAWN_MS, tx: x, ty: y, x: x * TILE + HALF, y: y * TILE + HALF, moving: false, face: 0, anim: 0, dir: 1, dt: (v.di || 0) * 1000, dv: 0, s: v.s, m: v.m, ax: v.ax, db: v.db, dn: v.dn, di: v.di, ds: v.ds, k: v.k, w: v.w, bk: v.bk, bs: v.bs, at: atMs, lo: v.lp > 0 ? 1 : 0, lt: v.lt || 0, lc: v.lc || '#ff0' };
 }
 function resetOnis() {
   onisRt = [];
@@ -599,6 +602,7 @@ function resetPlayer() {
   Object.assign(player, { tx: sx, ty: sy, x: sx * TILE + HALF, y: sy * TILE + HALF, moving: false, face: 0, anim: 0 });
   slide = false;
   bullets.length = 0;
+  strikes.length = 0;
   dmT = 0;
   dmV = 0;
   survT = 0;
@@ -1889,7 +1893,7 @@ function paint(c) {
     }
     if (ocol.has(key) || starts.has(key) || jls.has(key) || sws.has(key) || sts.has(key) || vns.has(key))
       return;
-    setOni(key, { s: oniSpeed, m: oniMode, ax: oniAxis, db: dm.on ? 1 : 0, dn: dm.n, di: dm.i, ds: dm.s, k: oniSk ? sid(oniSk) : '', w: oniWall, bk: dmSk ? sid(dmSk) : '', bs: dm.snd || '', at: oniAt, lp: oniLoop ? oniLoopSec : 0 });
+    setOni(key, { s: oniSpeed, m: oniMode, ax: oniAxis, db: dm.on ? 1 : 0, dn: dm.n, di: dm.i, ds: dm.s, k: oniSk ? sid(oniSk) : '', w: oniWall, bk: dmSk ? sid(dmSk) : '', bs: dm.snd || '', at: oniAt, lp: oniLoop ? oniLoopSec : 0, lt: dm.lt ? dm.ln : 0, lc: dm.lc });
     return;
   }
   if (colMode === 'pat') {
@@ -2079,7 +2083,7 @@ function serMap() {
     return a;
   });
   const O = [];
-  onis.forEach((v, k) => O.push([kx(k), ky(k), v.s, 1, v.m, v.ax, v.db, v.dn, v.di, v.ds, v.k == null ? '' : v.k, v.w ? 1 : 0, v.bk == null ? '' : v.bk, v.bs == null ? '' : v.bs, v.at || 0, v.lp || 0]));
+  onis.forEach((v, k) => O.push([kx(k), ky(k), v.s, 1, v.m, v.ax, v.db, v.dn, v.di, v.ds, v.k == null ? '' : v.k, v.w ? 1 : 0, v.bk == null ? '' : v.bk, v.bs == null ? '' : v.bs, v.at || 0, v.lp || 0, v.lt || 0, v.lc || '#ff0']));
   const P = [];
   pcol.forEach((v, k) => P.push([kx(k), ky(k)]));
   const C = [];
@@ -5396,7 +5400,7 @@ const dmN = (v, a, b, d) => {
   return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d;
 };
 function saveDm() {
-  dbPut('dmCfg', { on: dm.on, n: dm.n, i: dm.i, s: dm.s, snd: dm.snd, u: 1 }).catch(() => {
+  dbPut('dmCfg', { on: dm.on, n: dm.n, i: dm.i, s: dm.s, snd: dm.snd, u: 1, lt: dm.lt, ln: dm.ln, lc: dm.lc }).catch(() => {
   });
 }
 function saveDmSnds() {
@@ -5415,6 +5419,9 @@ async function loadDm() {
       }
       if (typeof c.snd === 'string')
         dm.snd = c.snd;
+      dm.lt = c.lt === true;
+      dm.ln = Math.round(dmN(c.ln, 1, 36, 8));
+      dm.lc = LT_COLORS.includes(c.lc) ? c.lc : '#ff0';
     }
     const l = await dbGet('dmSnds');
     if (Array.isArray(l))
@@ -5511,6 +5518,17 @@ function dmLook() {
 }
 function updateDm() {
   const pb = playerBox();
+  for (let i = strikes.length - 1; i >= 0; i--) {
+    const s = strikes[i];
+    s.t += STEP;
+    if (!s.hit && s.t >= LT_WARN) {
+      s.hit = true;
+      if (!cleared && boxHit({ l: s.tx * TILE + 6, r: (s.tx + 1) * TILE - 6, t: s.ty * TILE + 6, b: (s.ty + 1) * TILE - 6 }, pb))
+        caught = true;
+    }
+    if (s.t >= LT_WARN + LT_FLASH)
+      strikes.splice(i, 1);
+  }
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
     b.x += b.vx;
@@ -5527,6 +5545,13 @@ function updateDm() {
   for (const o of onisRt) {
     if (!o.db || oniT < o.at)
       continue;
+    if (o.lt > 0) {
+      o.ltT = (o.ltT === undefined ? LT_CYCLE : o.ltT) + STEP;
+      if (o.ltT >= LT_CYCLE) {
+        o.ltT = 0;
+        spawnStrikes(o.lt, o.lc);
+      }
+    }
     o.dt += STEP;
     if (o.dt < o.di * 1000)
       continue;
@@ -5544,6 +5569,73 @@ function updateDm() {
   firedSnd.forEach(id => playDmSnd(id));
   if (caught)
     startDeath();
+}
+// 落雷：2秒周期で、プレイヤーの半径5マス内のマスに0.5秒の間にランダムな時間差で予告（跡）を出し、1秒後に雷が落ちる
+function spawnStrikes(n, color) {
+  const px = Math.floor(player.x / TILE), py = Math.floor(player.y / TILE), c = [];
+  for (let dy = -LT_R; dy <= LT_R; dy++)
+    for (let dx = -LT_R; dx <= LT_R; dx++)
+      if (dx * dx + dy * dy <= LT_R * LT_R && inMap(px + dx, py + dy))
+        c.push([px + dx, py + dy]);
+  for (let i = c.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [c[i], c[j]] = [c[j], c[i]];
+  }
+  c.slice(0, n).forEach(([tx, ty]) => strikes.push({ tx, ty, t: -Math.random() * LT_SPREAD, hit: false, c: color || '#ff0', seed: Math.random() * 1000 }));
+}
+function drawStrikes(camX, camY) {
+  if (!strikes.length)
+    return;
+  ctx.save();
+  for (const s of strikes) {
+    if (s.t < 0)
+      continue;
+    const cx = s.tx * TILE + HALF, cy = s.ty * TILE + HALF;
+    if (s.t < LT_WARN) {
+      // 予告の跡（光る楕円）
+      const k = s.t / LT_WARN, pulse = .55 + .25 * Math.sin(s.t / 60);
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = s.c;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 6, TILE * .36, TILE * .18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = .9;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fff';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 6, TILE * (.46 - .2 * k), TILE * (.23 - .1 * k), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    else {
+      // 雷（上から落ちる）
+      const f = 1 - (s.t - LT_WARN) / LT_FLASH, top = camY - TILE, bot = cy + 6;
+      ctx.globalAlpha = Math.max(0, f);
+      ctx.lineJoin = 'miter';
+      const path = () => {
+        ctx.beginPath();
+        ctx.moveTo(cx, top);
+        const seg = Math.max(4, Math.ceil((bot - top) / 60));
+        for (let i = 1; i < seg; i++) {
+          const yy = top + (bot - top) * i / seg, off = Math.sin(s.seed + i * 12.9898) * 14;
+          ctx.lineTo(cx + off, yy);
+        }
+        ctx.lineTo(cx, bot);
+      };
+      ctx.strokeStyle = s.c;
+      ctx.lineWidth = 12;
+      path();
+      ctx.stroke();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 4;
+      path();
+      ctx.stroke();
+      ctx.fillStyle = s.c;
+      ctx.beginPath();
+      ctx.ellipse(cx, bot, TILE * .5 * (1 + (1 - f)), TILE * .25 * (1 + (1 - f)), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 function bulletSkinOf(k) {
   if (k == null)
@@ -5911,6 +6003,33 @@ function oniParams(wide) {
       dm.s = v;
       saveDm();
     }, .5, 30, .5, wide));
+    d.appendChild(tg('落雷：' + (dm.lt ? 'オン' : 'オフ'), dm.lt, () => {
+      dm.lt = !dm.lt;
+      saveDm();
+      re();
+    }));
+    if (dm.lt) {
+      d.appendChild(stepper('落雷の数', () => dm.ln, v => {
+        dm.ln = Math.round(v);
+        saveDm();
+      }, 1, 36, 1, wide));
+      const cl = document.createElement('div');
+      cl.style.cssText = 'flex:1 0 100%;display:flex;flex-wrap:wrap;gap:calc(10 * var(--u));width:100%';
+      LT_COLORS.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tl ltc' + (dm.lc === c ? ' sel' : '');
+        b.setAttribute('aria-label', c);
+        b.style.cssText = 'flex:none;width:calc(54 * var(--u))!important;height:calc(54 * var(--u))!important;padding:0;background:' + c + ';border-color:' + (dm.lc === c ? '#8af' : '#fff');
+        b.onclick = () => {
+          dm.lc = c;
+          saveDm();
+          re();
+        };
+        cl.appendChild(b);
+      });
+      d.appendChild(cl);
+    }
   }
   d.appendChild(tg('追加', colMode === 'ostart', () => {
     colMode = 'ostart';
@@ -6311,6 +6430,7 @@ function draw() {
     }
   drawScene(r, false, chars);
   drawBullets(camX, camY);
+  drawStrikes(camX, camY);
   drawLayers(UNDER, LMAX - 1, false, 'all', r);
   topOn.sort((a, b) => a.foot - b.foot).forEach(h => h.draw());
   drawHitboxes();

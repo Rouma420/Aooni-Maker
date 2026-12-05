@@ -3955,8 +3955,8 @@ function art(s, big) {
   }
   if (s) {
     const k = listScale(s) * (big ? 3.6 : LIST_SHRINK);
-    c.style.width = 'calc(' + (c.width * k) + 'px * var(--u))';
-    c.style.height = 'calc(' + (c.height * k) + 'px * var(--u))';
+    c.style.width = 'calc(' + (c.width * k) + ' * var(--u))';
+    c.style.height = 'calc(' + (c.height * k) + ' * var(--u))';
   }
   w.appendChild(c);
   return w;
@@ -3971,7 +3971,7 @@ function renderList() {
     const t = tb(s);
     mh = Math.max(mh, t.h * listScale(s) * LIST_SHRINK);
   });
-  gridEl.style.setProperty('--mh', 'calc(' + mh + 'px * var(--u))');
+  gridEl.style.setProperty('--mh', 'calc(' + mh + ' * var(--u))');
   const kw = qEl.value.trim().toLowerCase();
   let n = 0;
   skins.forEach((s, i) => {

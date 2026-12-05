@@ -736,9 +736,9 @@ function renderEd() {
         pickHidden = !pickHidden;
         renderEd();
       });
-      tg.style.cssText = 'flex:none';
+      tg.style.cssText = 'flex:none;height:64px;font-size:24px';
       const tbox = document.createElement('div');
-      tbox.style.cssText = 'position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:-52px;display:flex;gap:6px;z-index:5';
+      tbox.style.cssText = 'position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:-72px;display:flex;gap:6px;z-index:5';
       tbox.appendChild(tg);
       ed.appendChild(tbox);
     }
@@ -831,7 +831,7 @@ function renderEd() {
         jg.scrollLeft = jlScroll;
       });
     }
-    (colMode === 'pat' ? [['↑', 1], ['↓', 2], ['←', 3], ['→', 4], ['消', 0]] : (colMode === 'sneak' || colMode === 'jz') ? [['↓', 0], ['↑', SNEAK]] : (colMode === 'start' || colMode === 'ostart') ? [['置く', START], ['✕', 0]] : (colMode === 'goal' || colMode === 'sw' || colMode === 'jl' || colMode === 'st' || colMode === 'ice' || colMode === 'dt' || colMode === 'vn' || colMode === 'wp') ? [['置く', GOAL], ['✕', 0]] : [['○', 0], ['✕', 1]]).forEach(([n, i]) => {
+    (colMode === 'pat' ? [['↑', 1], ['↓', 2], ['←', 3], ['→', 4], ['消', 0]] : (colMode === 'sneak' || colMode === 'jz') ? [['↓', 0], ['↑', SNEAK]] : (colMode === 'start' || colMode === 'ostart') ? [['置く', START], ['消す', 0]] : (colMode === 'goal' || colMode === 'sw' || colMode === 'jl' || colMode === 'st' || colMode === 'ice' || colMode === 'dt' || colMode === 'vn' || colMode === 'wp') ? [['置く', GOAL], ['消す', 0]] : [['○', 0], ['✕', 1]]).forEach(([n, i]) => {
       const b = B(n, ctool === i, () => {
         ctool = i;
         msg2('');
@@ -856,13 +856,13 @@ function renderEd() {
         renderEd();
       });
       tb.style.color = '#00f';
-      tb.style.fontSize = '18px';
-      tb.style.height = '54px';
+      tb.style.fontSize = '24px';
+      tb.style.height = '64px';
       rowTop.push(tb);
     }
-    const eb = B('消しゴム', tool === ERASE, () => setTool(ERASE));
-    eb.style.height = '54px';
-    eb.style.fontSize = '18px';
+    const eb = B('消す', tool === ERASE, () => setTool(ERASE));
+    eb.style.height = '64px';
+    eb.style.fontSize = '24px';
     rowTop.push(eb);
     const r = B('範囲選択', rangeMode, () => {
       rangeMode = !rangeMode;
@@ -872,8 +872,8 @@ function renderEd() {
       applyPick();
     });
     rangeBtn = r;
-    r.style.height = '54px';
-    r.style.fontSize = '18px';
+    r.style.height = '64px';
+    r.style.fontSize = '24px';
     if (!pm) {
       r.disabled = true;
       r.style.opacity = .35;
@@ -907,11 +907,11 @@ function renderEd() {
       edDone.style[k] = '';
     });
     [scBtn, undoBtn, edDone].forEach(b => {
-      b.style.height = '54px';
-      b.style.fontSize = '18px';
+      b.style.height = '64px';
+      b.style.fontSize = '24px';
     });
-    rowTop.push(scBtn);
-    rowBot.push(undoBtn, edDone);
+    rowTop.push(undoBtn);
+    rowBot.push(scBtn, edDone);
     [rowTop, rowBot].forEach(items => {
       const row = document.createElement('div');
       row.style.cssText = 'flex:1 0 100%;display:flex;gap:6px';
@@ -930,13 +930,13 @@ function renderEd() {
     imgRow.style.cssText = 'flex:1 0 100%;display:flex;gap:6px';
     const addLb = document.createElement('label');
     addLb.className = 'tl';
-    addLb.style.cssText += 'display:flex;align-items:center;justify-content:center;position:relative;flex:1 1 0;min-width:0';
+    addLb.style.cssText += 'display:flex;align-items:center;justify-content:center;position:relative;flex:1 1 0;min-width:0;height:64px;font-size:24px';
     addLb.innerHTML = '＋ 画像を追加<input type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">';
     addLb.querySelector('input').onchange = e => {
       onMapImg(e);
     };
     imgRow.appendChild(addLb);
-    if (imgById(curImg)) {
+    {
       const db = B('選んでいる画像を削除', false, async () => {
         if (!(await confirmDel('他のマップからも消えます')))
           return;
@@ -945,6 +945,11 @@ function renderEd() {
       db.classList.add('dl');
       db.style.flex = '1 1 0';
       db.style.minWidth = '0';
+      db.style.height = '64px';
+      db.style.fontSize = '24px';
+      db.style.padding = '0 4px';
+      if (!imgById(curImg))
+        db.disabled = true;
       imgRow.appendChild(db);
     }
     ed.appendChild(imgRow);

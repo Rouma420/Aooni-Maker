@@ -459,7 +459,7 @@ input[type=file] {
   white-space:nowrap;
 }
 input.dt {
-  margin-top:calc(22 * var(--u));
+  margin-top:calc(4 * var(--u));
   position:relative;
   z-index:7;
   width:100%;
@@ -509,7 +509,7 @@ input.dt {
 .favBtn {
   position:absolute;
   right:calc(8 * var(--u));
-  top:28%;
+  top:5%;
   z-index:6;
   width:calc(54 * var(--u));
   height:calc(54 * var(--u));

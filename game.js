@@ -726,6 +726,7 @@ function renderEd() {
   };
   const bot = document.createElement('div');
   bot.style.cssText = 'flex:1 0 100%;display:flex;gap:8px';
+  const rowTop = [], rowBot = [];
   const pm = !colMode && !sysMode && tool === 3 && imgById(curImg);
   if (!colMode && !sysMode) {
     if (pm && !pickHidden)
@@ -857,12 +858,12 @@ function renderEd() {
       tb.style.color = '#00f';
       tb.style.fontSize = '18px';
       tb.style.height = '54px';
-      ed.appendChild(tb);
+      rowTop.push(tb);
     }
     const eb = B('消しゴム', tool === ERASE, () => setTool(ERASE));
     eb.style.height = '54px';
     eb.style.fontSize = '18px';
-    ed.appendChild(eb);
+    rowTop.push(eb);
     const r = B('範囲選択', rangeMode, () => {
       rangeMode = !rangeMode;
       if (rangeMode)
@@ -877,7 +878,7 @@ function renderEd() {
       r.disabled = true;
       r.style.opacity = .35;
     }
-    ed.appendChild(r);
+    rowBot.push(r);
   }
   scBtn.classList.toggle('on', panMode);
   undoBtn = B('戻す', false, () => {
@@ -909,9 +910,19 @@ function renderEd() {
       b.style.height = '54px';
       b.style.fontSize = '18px';
     });
-    ed.appendChild(scBtn);
-    ed.appendChild(undoBtn);
-    ed.appendChild(edDone);
+    rowTop.push(scBtn);
+    rowBot.push(undoBtn, edDone);
+    [rowTop, rowBot].forEach(items => {
+      const row = document.createElement('div');
+      row.style.cssText = 'flex:1 0 100%;display:flex;gap:6px';
+      items.forEach(b => {
+        b.style.flex = '1 1 0';
+        b.style.minWidth = '0';
+        b.style.padding = '0';
+        row.appendChild(b);
+      });
+      ed.appendChild(row);
+    });
   }
   updUndo();
   if (!colMode && !sysMode) {
@@ -3631,8 +3642,52 @@ addEventListener('pointercancel', end);
 // ==========================================================
 
 const DB_NAME = 'aooni_maker_db', DB_VER = 1, STORE = 'state';
+const OLD_DB_NAME = 'skin_switcher_db';
 let dbPromise = null;
 let dbHandle = null;
+function migrateOldDB(db) {
+  return new Promise(res => {
+    try {
+      const rq = indexedDB.open(OLD_DB_NAME);
+      rq.onupgradeneeded = () => {
+        rq.transaction.abort();
+      };
+      rq.onerror = () => res();
+      rq.onsuccess = () => {
+        const od = rq.result;
+        if (!od.objectStoreNames.contains(STORE)) {
+          od.close();
+          return res();
+        }
+        const st = od.transaction(STORE, 'readonly').objectStore(STORE);
+        const kq = st.getAllKeys(), vq = st.getAll();
+        vq.onerror = () => {
+          od.close();
+          res();
+        };
+        vq.onsuccess = () => {
+          const keys = kq.result, vals = vq.result;
+          od.close();
+          if (!keys.length) {
+            indexedDB.deleteDatabase(OLD_DB_NAME);
+            return res();
+          }
+          const tx = db.transaction(STORE, 'readwrite');
+          const ns = tx.objectStore(STORE);
+          keys.forEach((k, i) => ns.put(vals[i], k));
+          tx.oncomplete = () => {
+            indexedDB.deleteDatabase(OLD_DB_NAME);
+            res();
+          };
+          tx.onerror = tx.onabort = () => res();
+        };
+      };
+    }
+    catch (e) {
+      res();
+    }
+  });
+}
 function openDB() {
   if (dbPromise)
     return dbPromise;
@@ -3657,7 +3712,7 @@ function openDB() {
         dbHandle = null;
         dbPromise = null;
       };
-      resolve(db);
+      migrateOldDB(db).then(() => resolve(db));
     };
     req.onerror = () => reject(req.error);
   });

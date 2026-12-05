@@ -1637,3 +1637,47 @@ button.mimg {
   width:calc(40 * var(--u));
   height:calc(40 * var(--u));
 }
+
+/* ステージ編集メニュー：基本設定ダイアログと同じ寸法・ボタン・閉じるボタン */
+#edMenuBg.open { background:rgba(0,0,0,.6); }
+#edMenu,#edMenu.top,#edMenu:not(.top) {
+  width:calc(var(--sw) - calc(20 * var(--u)));
+  height:min(calc(524 * var(--u)),calc(100% - calc(20 * var(--u))));
+  gap:0;
+  padding:calc(14 * var(--u)) calc(24 * var(--u)) calc(28 * var(--u));
+}
+#edMenu .dt {
+  flex:none;
+  height:calc(40 * var(--u));
+  margin:0 0 calc(14 * var(--u));
+  font:var(--fw-b) calc(30 * var(--u))/calc(40 * var(--u)) system-ui,sans-serif;
+}
+#edMenu.top .mr {
+  gap:0 !important;
+}
+#edMenu.top .mr .tl {
+  width:100% !important;
+  height:calc(54 * var(--u)) !important;
+  font:var(--fw-b) calc(20 * var(--u)) system-ui,sans-serif !important;
+}
+#edMenu:not(.top) .tl,
+#edMenu:not(.top) [data-sid] .tl,
+#edMenu:not(.top) label.tl {
+  font-size:calc(20 * var(--u)) !important;
+}
+#edMenu.top .hubClose,
+#edMenu:not(.top) .hubClose {
+  margin:calc(24 * var(--u)) 0 0;
+  margin-top:auto;
+  padding:calc(24 * var(--u)) 0 0;
+  display:flex;
+  justify-content:center;
+  flex:none;
+}
+#edMenu.top .hubClose .box,
+#edMenu:not(.top) .hubClose .box {
+  width:calc(128 * var(--u));
+  height:calc(48 * var(--u));
+  flex:none;
+  font:var(--fw-b) calc(20 * var(--u)) system-ui,sans-serif;
+}

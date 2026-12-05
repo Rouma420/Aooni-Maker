@@ -1424,41 +1424,42 @@ button.mimg {
    ========================================================== */
 
 #sfxDlg,#dbgDlg {
-  padding:10px;
+  --u:calc(var(--sw,390px) / 390);
+  padding:calc(10 * var(--u));
   background:rgba(0,0,0,.6);
 }
 #sfxDlg .dlg,#dbgDlg .dlg {
   width:100%;
-  height:min(524px,100%);
+  height:min(calc(524 * var(--u)),100%);
   flex:none;
   background:#000;
   overflow:hidden;
   gap:0;
-  padding:14px 24px 28px;
+  padding:calc(14 * var(--u)) calc(24 * var(--u)) calc(28 * var(--u));
 }
 /* 設定ダイアログ共通：タイトルと閉じるは固定、ボタン部分だけスクロール */
 #sfxDlg .dt,#dbgDlg .dt {
   flex:none;
-  height:40px;
-  margin:0 0 14px;
-  font:var(--fw-b) 30px/40px system-ui,sans-serif;
+  height:calc(40 * var(--u));
+  margin:0 0 calc(14 * var(--u));
+  font:var(--fw-b) calc(30 * var(--u))/calc(40 * var(--u)) system-ui,sans-serif;
 }
 #sfxDlg .hubClose,#dbgDlg .hubClose {
-  margin:24px 0 0;
+  margin:calc(24 * var(--u)) 0 0;
   padding:0;
   flex:none;
 }
 #sfxDlg .hubClose .box,#dbgDlg .hubClose .box {
-  width:128px;
-  height:48px;
-  font:var(--fw-b) 20px system-ui,sans-serif;
+  width:calc(128 * var(--u));
+  height:calc(48 * var(--u));
+  font:var(--fw-b) calc(20 * var(--u)) system-ui,sans-serif;
 }
 .sc {
   flex:1 1 0;
   min-height:0;
   display:flex;
   flex-direction:column;
-  gap:20px;
+  gap:calc(20 * var(--u));
   overflow-y:auto;
   overscroll-behavior:contain;
   touch-action:pan-y;
@@ -1503,9 +1504,9 @@ button.mimg {
 }
 #dbgDlg .dbtn .box {
   width:100%;
-  height:54px;
+  height:calc(54 * var(--u));
   flex:none;
-  font:var(--fw-b) 20px system-ui,sans-serif;
+  font:var(--fw-b) calc(20 * var(--u)) system-ui,sans-serif;
 }
 #dbgMsg {
   color:#f00;
@@ -1573,13 +1574,13 @@ button.mimg {
 }
 
 /* 基本設定（ハブ）*/
-#setSub .tl{height:54px;font:var(--fw-b) 20px system-ui,sans-serif;}
-#setSub .tl[style*="width:"]{width:64px!important;}
-#setSub input[type=text]{height:54px!important;font-size:20px!important;}
+#setSub .tl{height:calc(54 * var(--u));font:var(--fw-b) calc(20 * var(--u)) system-ui,sans-serif;}
+#setSub .tl[style*="width:"]{width:calc(64 * var(--u))!important;}
+#setSub input[type=text]{height:calc(54 * var(--u))!important;font-size:calc(20 * var(--u))!important;}
 #sfxDlg .dlg.hub #setSub{display:none;}
 #sfxDlg .dlg:not(.hub) #setHub{display:none;}
 #setHub,#setSub{display:flex;flex-direction:column;gap:0;}
-#setHub .hubBtn{width:100%;height:54px;flex:none;font:var(--fw-b) 20px system-ui,sans-serif;}
+#setHub .hubBtn{width:100%;height:calc(54 * var(--u));flex:none;font:var(--fw-b) calc(20 * var(--u)) system-ui,sans-serif;}
 .hubClose{display:flex;justify-content:center;margin-top:auto;padding-top:4px;flex:none;}
 #setHub,#setSub{flex:1 1 0;min-height:0;}
 #hubMsg{flex:none;}
@@ -1599,5 +1600,5 @@ button.mimg {
 #edMenu:not(.top) .hubClose{margin-top:auto;padding-top:8px;}
 #edMenu:not(.top) .tl[style*="width:48px"],#edMenu:not(.top) .tl[style*="width: 48px"],#edMenu:not(.top) .tl[style*="width:52px"],#edMenu:not(.top) .tl[style*="width: 52px"]{width:64px!important;}
 #edMenu:not(.top) .szl{font-size:14px;}
-#setSub .tl[style*="width:40px"]{width:54px!important;font-size:20px!important;}
+#setSub .tl[style*="width:40px"]{width:calc(54 * var(--u))!important;font-size:calc(20 * var(--u))!important;}
 #edMenu:not(.top) .hubClose .box{height:62px;font:var(--fw-b) 24px system-ui,sans-serif;}

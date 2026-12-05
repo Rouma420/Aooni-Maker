@@ -112,17 +112,15 @@
 
 <!-- ============ デバッグダイアログ ============ -->
 <div id="dbgDlg">
-  <div class="dlgCol">
-    <div class="dlg">
-      <div class="dt">デバッグモード</div>
-      <div class="sc">
-        <div class="dbtn"><button class="box" id="invSet">無敵モード：オフ</button></div>
-        <div class="dbtn"><button class="box" id="wpSet">自分の壁貫通：オフ</button></div>
-        <div class="dbtn"><button class="box hbBtn" id="hbSet">ヒットボックス表示：オフ</button></div>
-        <div class="dbtn"><button class="box" id="hbLvSet">弾幕の当たり判定：自動</button></div>
-        <div class="dbtn"><button class="box" id="allDel">全データを削除</button></div>
-        <div id="dbgMsg"></div>
-      </div>
+  <div class="dlg">
+    <div class="dt">デバッグモード</div>
+    <div class="sc">
+      <div class="dbtn"><button class="box" id="invSet">無敵モード：オフ</button></div>
+      <div class="dbtn"><button class="box" id="wpSet">自分の壁貫通：オフ</button></div>
+      <div class="dbtn"><button class="box hbBtn" id="hbSet">ヒットボックス表示：オフ</button></div>
+      <div class="dbtn"><button class="box" id="hbLvSet">弾幕の当たり判定：自動</button></div>
+      <div class="dbtn"><button class="box" id="allDel">全データを削除</button></div>
+      <div id="dbgMsg"></div>
     </div>
     <div class="hubClose"><button class="box" id="dbgClose">閉じる</button></div>
   </div>
@@ -130,36 +128,32 @@
 
 <!-- ============ 基本設定ダイアログ ============ -->
 <div id="sfxDlg">
-  <div class="dlgCol">
-    <div class="dlg hub" id="setDlg">
-      <div id="setHub">
-        <div class="dt">基本設定</div>
-        <div class="sc">
-          <button class="box hubBtn" data-p="tv">タイトル画面設定</button>
-          <button class="box hubBtn" data-p="bgm">BGM設定</button>
-          <button class="box hubBtn" data-p="se">SE設定</button>
-          <button class="box hubBtn" data-p="gim">ギミック画像設定</button>
-          <button class="box hubBtn" data-p="dbg">デバッグ設定</button>
-          <button class="box hubBtn" id="dataExport">全データを書き出し</button>
-          <button class="box hubBtn" id="dataImport">全データを読み込み</button>
-          <input type="file" id="dataFile" accept=".json,application/json" style="display:none">
-          <div id="hubMsg"></div>
-        </div>
+  <div class="dlg hub" id="setDlg">
+    <div id="setHub">
+      <div class="dt">基本設定</div>
+      <div class="sc">
+        <button class="box hubBtn" data-p="tv">タイトル画面設定</button>
+        <button class="box hubBtn" data-p="bgm">BGM設定</button>
+        <button class="box hubBtn" data-p="se">SE設定</button>
+        <button class="box hubBtn" data-p="gim">ギミック画像設定</button>
+        <button class="box hubBtn" data-p="dbg">デバッグ設定</button>
+        <button class="box hubBtn" id="dataExport">全データを書き出し</button>
+        <button class="box hubBtn" id="dataImport">全データを読み込み</button>
+        <input type="file" id="dataFile" accept=".json,application/json" style="display:none">
+        <div id="hubMsg"></div>
       </div>
-      <div id="setSub">
-        <div class="dt" id="subTitle"></div>
-        <div class="sc">
-          <div id="tvBox" style="display:flex;flex-direction:column;gap:8px"></div>
-          <div id="gimBox" style="display:flex;flex-direction:column;gap:10px"></div>
-          <div id="sndLists" style="display:flex;flex-direction:column;gap:16px"></div>
-          <div id="seLists" style="display:flex;flex-direction:column;gap:16px"></div>
-          <div id="sfxMsg"></div>
-        </div>
-      </div>
+      <div class="hubClose"><button class="box" id="sfxClose">閉じる</button></div>
     </div>
-    <div class="hubClose">
-      <button class="box" id="sfxClose">閉じる</button>
-      <button class="box" id="subBack">閉じる</button>
+    <div id="setSub">
+      <div class="dt" id="subTitle"></div>
+      <div class="sc">
+        <div id="tvBox" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div id="gimBox" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div id="sndLists" style="display:flex;flex-direction:column;gap:16px"></div>
+        <div id="seLists" style="display:flex;flex-direction:column;gap:16px"></div>
+        <div id="sfxMsg"></div>
+      </div>
+      <div class="hubClose"><button class="box" id="subBack">閉じる</button></div>
     </div>
   </div>
 </div>

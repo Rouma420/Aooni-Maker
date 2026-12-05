@@ -3925,7 +3925,7 @@ function tb(s) {
   s.tb = x1 < x0 ? { x: 0, y: 0, w: rw, h: rh } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
   return s.tb;
 }
-const LIST_SHRINK = 1.4; // 一覧のスキン・青鬼を少し小さく表示
+const LIST_SHRINK = 1.2; // 一覧のスキン・青鬼を少し小さく表示
 function listScale(s) {
   if (s.cat === 'bullet')
     return 3;
@@ -3954,7 +3954,7 @@ function art(s, big) {
     t.drawImage(s.img, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
   }
   if (s) {
-    const k = listScale(s) * (big ? 3.6 : LIST_SHRINK);
+    const k = listScale(s) * (big ? 3 : LIST_SHRINK);
     c.style.width = 'calc(' + (c.width * k) + ' * var(--u))';
     c.style.height = 'calc(' + (c.height * k) + ' * var(--u))';
   }

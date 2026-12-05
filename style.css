@@ -1681,3 +1681,18 @@ button.mimg {
   flex:none;
   font:var(--fw-b) calc(20 * var(--u)) system-ui,sans-serif;
 }
+
+/* 見出しと閉じるボタンは固定、中身だけスクロール（基本設定と同じ） */
+#edMenu,#edMenu.top,#edMenu:not(.top) {
+  overflow:hidden;
+}
+#edMenu > .sc {
+  gap:calc(20 * var(--u));
+}
+#edMenu .mh,
+#edMenu:not(.top) .mh,
+#edMenu .szl,
+#edMenu:not(.top) .szl {
+  font-size:calc(18 * var(--u));
+  margin-bottom:calc(4 * var(--u));
+}

@@ -984,10 +984,25 @@ edMenuBtn.onclick = () => {
   renderEdMenu();
   setEdMenu(true);
 };
+function wrapEdScroll() {
+  const m = edMenuEl;
+  const sc = document.createElement('div');
+  sc.className = 'sc';
+  [...m.children].filter(c => !c.classList.contains('dt') && !c.classList.contains('hubClose')).forEach(c => sc.appendChild(c));
+  m.insertBefore(sc, m.querySelector('.hubClose'));
+  if (edSub !== '') {
+    const t = document.createElement('div');
+    t.className = 'dt';
+    t.textContent = { game: 'ゲームシステム', map: 'マップシステム', player: 'プレイヤーシステム', oni: '青鬼システム' }[edSub] || '';
+    m.insertBefore(t, m.firstChild);
+  }
+}
 function renderEdMenu() {
   renderEdMenuBody();
-  if (edSub === '')
+  if (edSub === '') {
+    wrapEdScroll();
     return;
+  }
   const cr = document.createElement('div');
   cr.className = 'hubClose';
   const cb = document.createElement('button');
@@ -1004,6 +1019,7 @@ function renderEdMenu() {
   };
   cr.appendChild(cb);
   edMenuEl.appendChild(cr);
+  wrapEdScroll();
 }
 function renderEdMenuBody() {
   const m = edMenuEl;

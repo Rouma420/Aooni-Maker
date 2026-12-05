@@ -43,7 +43,7 @@ const bullets = [];
 let dmT = 0, dmV = 0, dmSnds = [];
 const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '' };
 const DM_LIFE = 10000;
-const player = { x: 4 * TILE + HALF, y: 4 * TILE + HALF, tx: 4, ty: 4, moving: false, face: 0, anim: 0 };
+const player = { x: 0 * TILE + HALF, y: 0 * TILE + HALF, tx: 0, ty: 0, moving: false, face: 0, anim: 0 };
 let slide = false, moveD = [0, 0]; // 氷の床：滑走中は操作不能
 let skin = null, sheet = null, mode = 'title', pset = { speed: 4, view: 11, flip: false };
 const START = 2, SNEAK = 3, ERASE = 4, GOAL = 5, GMAX = 64;
@@ -108,7 +108,7 @@ function setMapSize(w, h) {
 // マップデータ・青鬼設定の変数
 // ==========================================================
 
-let tiles = new Map(), pcol = new Map(), ocol = new Map(), pat = new Map(), start = { x: 4, y: 4 }, starts = new Map([[ckey(4, 4), 1]]), goals = new Map(), sws = new Map(), sts = new Map(), stR = [], tapReq = false, pps = new Map(), ppOn = new Set(), ppK = new Set(), swKind = 'sw', jls = new Map(), openG = new Set(), swGrp = 1, swT = 0, swKey = null, swDone = null, swArm = true, swSess = false, swPrev = false, cleared = false, clearStart = 0, editing = false, tool = 3, ctool = 0, colMode = '', showCol = false, showPcol = false, showOcol = false, AW = DEFSZ, AH = DEFSZ, painting = false;
+let tiles = new Map(), pcol = new Map(), ocol = new Map(), pat = new Map(), start = { x: 0, y: 0 }, starts = new Map([[ckey(0, 0), 1]]), goals = new Map(), sws = new Map(), sts = new Map(), stR = [], tapReq = false, pps = new Map(), ppOn = new Set(), ppK = new Set(), swKind = 'sw', jls = new Map(), openG = new Set(), swGrp = 1, swT = 0, swKey = null, swDone = null, swArm = true, swSess = false, swPrev = false, cleared = false, clearStart = 0, editing = false, tool = 3, ctool = 0, colMode = '', showCol = false, showPcol = false, showOcol = false, AW = DEFSZ, AH = DEFSZ, painting = false;
 let oniT = 0, oniAt = 0, oniLoop = 0, oniLoopSec = 10, oniSp = [], gset = { time: 240, text: '', clr: '', img: '', jo: new Array(GMAX).fill(0) };
 const SPAWN_MS = 4000, DROP_MS = 200, ONI_MAX = 200;
 let survT = 0, deadStart = 0, deadShown = false;
@@ -211,7 +211,7 @@ function setOni(key, v) {
 }
 function syncStart() {
   const it = starts.keys().next();
-  start = it.done ? { x: 4, y: 4 } : { x: kx(it.value), y: ky(it.value) };
+  start = it.done ? { x: 0, y: 0 } : { x: kx(it.value), y: ky(it.value) };
 }
 function clampStarts() {
   syncStart();
@@ -725,7 +725,7 @@ function renderEd() {
     return b;
   };
   const bot = document.createElement('div');
-  bot.style.cssText = 'flex:1 0 100%;display:flex;gap:8px';
+  bot.style.cssText = 'flex:1 0 100%;display:flex;gap:12px';
   const pm = !colMode && !sysMode && tool === 3 && imgById(curImg);
   if (!colMode && !sysMode) {
     if (pm && !pickHidden)
@@ -779,7 +779,7 @@ function renderEd() {
     if (colMode === 'sw' || colMode === 'jl' || colMode === 'wp')
     {
       const gr = document.createElement('div');
-      gr.style.cssText = 'flex:1 0 100%;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding-bottom:2px';
+      gr.style.cssText = 'flex:1 0 100%;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding-bottom:2px';
       for (let g = 1; g <= GMAX; g++) {
         const gb = B(String(g), swGrp === g, () => {
           swGrp = g;
@@ -807,7 +807,7 @@ function renderEd() {
       jt.textContent = '牢屋の開閉（ゲーム開始時）';
       ed.appendChild(jt);
       const jg = document.createElement('div');
-      jg.style.cssText = 'flex:1 0 100%;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding-bottom:2px';
+      jg.style.cssText = 'flex:1 0 100%;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding-bottom:2px';
       jg.onscroll = () => {
         jlScroll = jg.scrollLeft;
       };
@@ -819,7 +819,7 @@ function renderEd() {
           renderEd();
         });
         jb.style.padding = '0 8px';
-        jb.style.height = '44px';
+        jb.style.height = '54px';
         jb.style.flex = 'none';
         jb.style.minWidth = '72px';
         jg.appendChild(jb);
@@ -881,11 +881,11 @@ function renderEd() {
   if (colMode) {
     undoBtn.style.cssText = '';
     const bot2 = document.createElement('div');
-    bot2.style.cssText = 'flex:1 0 100%;display:flex;gap:8px';
+    bot2.style.cssText = 'flex:1 0 100%;display:flex;gap:12px';
     bot.appendChild(undoBtn);
     bot2.append(scBtn, edDone);
     [...bot.children, ...bot2.children].forEach(b => {
-      b.style.height = '64px';
+      b.style.height = '62px';
       b.style.fontSize = '24px';
       b.style.flex = '1 1 0';
       b.style.minWidth = '0';
@@ -2087,7 +2087,7 @@ function serMap() {
 // ==========================================================
 
 let maps = [{ id: 1, name: 'マップ1', w: DEFSZ, h: DEFSZ }], curMapId = 1;
-const emptyMapDoc = () => ({ v: 3, w: DEFSZ, h: DEFSZ, tiles: [], pcol: [], ocol: [], start: { x: 4, y: 4 }, lay: Array.from({ length: LMAX }, () => []) });
+const emptyMapDoc = () => ({ v: 3, w: DEFSZ, h: DEFSZ, tiles: [], pcol: [], ocol: [], start: { x: 0, y: 0 }, lay: Array.from({ length: LMAX }, () => []) });
 const dbGet = async (k) => {
   const db = await openDB();
   return new Promise((res, rej) => {
@@ -2260,8 +2260,8 @@ function applyMap(m) {
   lay = Array.from({ length: LMAX }, () => new Map());
   AW = DEFSZ;
   AH = DEFSZ;
-  start = { x: 4, y: 4 };
-  starts = new Map([[ckey(4, 4), 1]]);
+  start = { x: 0, y: 0 };
+  starts = new Map([[ckey(0, 0), 1]]);
   goals = new Map();
   sws = new Map();
   sts = new Map();
@@ -2356,7 +2356,7 @@ function applyMap(m) {
           starts.set(ckey(q[0], q[1]), 1);
       });
       if (!starts.size)
-        starts.set(ckey(4, 4), 1);
+        starts.set(ckey(0, 0), 1);
     }
     else if (m.start && typeof m.start.x === 'number' && typeof m.start.y === 'number' && inRange(m.start.x, m.start.y))
       starts = new Map([[ckey(m.start.x, m.start.y), 1]]);

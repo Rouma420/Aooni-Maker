@@ -674,11 +674,15 @@ body.editing #edMenu.open {
   right:0;
   bottom:0;
   display:none;
-  gap:6px;
+  gap:12px;
   flex-wrap:wrap;
-  padding:10px calc(10px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px));
+  padding:12px calc(20px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px));
   background:#000;
-  border-top:2px solid #8af;
+  border-top:2px solid #fff;
+}
+#ed .tl {
+  height:54px;
+  font:var(--fw-b) 18px system-ui,sans-serif;
 }
 body.editing #ed {
   display:flex;

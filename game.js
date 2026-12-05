@@ -5590,6 +5590,10 @@ function ltRnd(seed, n) {
   const x = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
   return x - Math.floor(x);
 }
+function ltRgba(c, a) {
+  const h = c.length === 4 ? c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c.slice(1);
+  return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
+}
 function ltPill(cx, cy, w, h) {
   const r = h / 2;
   ctx.beginPath();
@@ -5692,27 +5696,39 @@ function drawStrikes(camX, camY) {
       ctx.shadowBlur = 0;
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎：2秒間、選んだ色でゆらめく
-      const tf = s.t - LT_WARN, inten = Math.min(1, tf / 250) * Math.min(1, (LT_FIRE - tf) / 600);
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 8; i++) {
-        const h = i / 7, wob = Math.sin(tf / 110 + i * 1.7 + s.seed) * TILE * .12 * (h + .3);
-        const r = TILE * (.46 - .26 * h) * (.85 + .15 * Math.sin(tf / 80 + i * 2.3)), by = cy + TILE * .15 - h * TILE * (1.5 + .12 * Math.sin(tf / 130 + s.seed));
-        const gr = ctx.createRadialGradient(cx + wob, by, 0, cx + wob, by, r);
-        gr.addColorStop(0, i < 3 ? 'rgba(255,255,255,.95)' : s.c);
-        gr.addColorStop(.35, s.c);
-        gr.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.save();
-        ctx.translate(cx + wob, by);
-        ctx.scale(1, 1.3);
-        ctx.translate(-(cx + wob), -by);
-        ctx.globalAlpha = (1 - h * .75) * inten * .85;
+      // 残る炎：根元に光る楕円、上に向かって細くなる炎の柱（2秒間・選んだ色）
+      const tf = s.t - LT_WARN, inten = Math.min(1, tf / 200) * Math.min(1, (LT_FIRE - tf) / 500);
+      const fw = TILE * (1 + .04 * Math.sin(tf / 70 + s.seed)), fh = TILE * (2 + .12 * Math.sin(tf / 90 + s.seed)), sway = Math.sin(tf / 120 + s.seed) * TILE * .1;
+      const rx = TILE * .3, ry = TILE * .5, by = cy;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.shadowBlur = 0;
+      const col = (wk, hk, a0, a1, a2) => {
+        const w = fw * wk, h = fh * hk, gr = ctx.createLinearGradient(0, by, 0, by - h);
+        gr.addColorStop(0, ltRgba(s.c, a0));
+        gr.addColorStop(.5, ltRgba(s.c, a1));
+        gr.addColorStop(1, ltRgba(s.c, a2));
         ctx.fillStyle = gr;
         ctx.beginPath();
-        ctx.arc(cx + wob, by, r, 0, Math.PI * 2);
+        ctx.moveTo(cx - w / 2, by);
+        ctx.bezierCurveTo(cx - w * .5, by - h * .45, cx - w * .14 + sway * .4, by - h * .8, cx + sway, by - h);
+        ctx.bezierCurveTo(cx + w * .14 + sway * .4, by - h * .8, cx + w * .5, by - h * .45, cx + w / 2, by);
+        ctx.quadraticCurveTo(cx, by + ry * .5, cx - w / 2, by);
+        ctx.closePath();
         ctx.fill();
-        ctx.restore();
-      }
+      };
+      ctx.globalAlpha = inten;
+      col(1, 1, .95, .75, 0);
+      ctx.globalAlpha = inten * .6;
+      col(.55, .7, 1, .7, 0);
+      ctx.globalAlpha = inten;
+      ctx.fillStyle = ltRgba(s.c, .95);
+      ctx.beginPath();
+      ctx.ellipse(cx, by, rx * 1.28, ry * 1.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,250,235,.98)';
+      ctx.beginPath();
+      ctx.ellipse(cx, by, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
   ctx.restore();

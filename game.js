@@ -926,6 +926,16 @@ function renderEd() {
   }
   updUndo();
   if (!colMode && !sysMode) {
+    const imgRow = document.createElement('div');
+    imgRow.style.cssText = 'flex:1 0 100%;display:flex;gap:6px';
+    const addLb = document.createElement('label');
+    addLb.className = 'tl';
+    addLb.style.cssText += 'display:flex;align-items:center;justify-content:center;position:relative;flex:1 1 0;min-width:0';
+    addLb.innerHTML = '＋ 画像を追加<input type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">';
+    addLb.querySelector('input').onchange = e => {
+      onMapImg(e);
+    };
+    imgRow.appendChild(addLb);
     if (imgById(curImg)) {
       const db = B('選んでいる画像を削除', false, async () => {
         if (!(await confirmDel('他のマップからも消えます')))
@@ -933,9 +943,11 @@ function renderEd() {
         delMapImg(curImg);
       });
       db.classList.add('dl');
-      db.style.flex = '1 0 100%';
-      ed.appendChild(db);
+      db.style.flex = '1 1 0';
+      db.style.minWidth = '0';
+      imgRow.appendChild(db);
     }
+    ed.appendChild(imgRow);
     const listRow = document.createElement('div');
     listRow.style.cssText = 'flex:1 0 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start;max-height:calc(var(--sh) * 0.24);overflow-y:auto;padding:2px;touch-action:pan-y;scrollbar-width:none';
     listRow.addEventListener('touchmove', e => {

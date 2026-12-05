@@ -573,6 +573,7 @@ function resetOnis() {
   caught = false;
   cleared = false;
   openG = jinit();
+  jOpenPrev = null;
   for (let g = 1; g <= GMAX; g++)
     jp[g] = openG.has(g) ? 1 : 0;
   swT = 0;
@@ -2528,6 +2529,7 @@ function fillMapBg(l, t, w, h, col) {
   }
 }
 let jp = new Array(GMAX + 1).fill(0);
+let jOpenPrev = null;
 const JMAX = 3;
 let jlist = Array(JMAX).fill(null), swImg = null, stImg = null, ppImg = null, imgMsg = '', imgMsgFor = '';
 let jz = new Map(), ice = new Map(), dts = new Map(), vns = new Map(), wps = new Map(), wpLock = '';
@@ -3085,6 +3087,24 @@ function jimgDraw(o, x, y, mode, idx) {
 function updJAnim() {
   if (mode !== 'play')
     return;
+  const jNow = [];
+  for (let g = 1; g <= GMAX; g++)
+    jNow[g] = gOpen(g);
+  if (jOpenPrev) {
+    let jCh = false;
+    for (let g = 1; g <= GMAX; g++)
+      if (jNow[g] !== jOpenPrev[g] && [...jls.values()].includes(g))
+        jCh = true;
+    if (jCh) {
+      try {
+        if (oneBuf.swon)
+          sfxPlay(oneBuf.swon);
+      }
+      catch (e) {
+      }
+    }
+  }
+  jOpenPrev = jNow;
   for (let g = 1; g <= GMAX; g++) {
     const t = gOpen(g) ? 1 : 0;
     if (jp[g] < t)
@@ -4268,7 +4288,7 @@ $('file').onchange = e => {
 // ==========================================================
 
 const sfx = { buf: null, blob: null, name: '', ac: null };
-const oneBuf = { dead: null, ready: null, go: null, swon: null, swoff: null, warp: null, clear: null, cresult: null };
+const oneBuf = { dead: null, ready: null, go: null, swon: null, swoff: null, warp: null, stpush: null, clear: null, cresult: null };
 const isOne = k => k === 'sfx' || k in oneBuf;
 const sfxDlg = $('sfxDlg'), sfxMsg = $('sfxMsg');
 const audioCtx = () => sfx.ac || (sfx.ac = new (window.AudioContext || window.webkitAudioContext)());
@@ -4284,8 +4304,8 @@ function sfxPlay(b) {
   s.connect(c.destination);
   s.start();
 }
-const SND_CATS = [['sfx', 'ボタンのSE'], ['title', 'ホーム中のBGM'], ['edit', '編集中のBGM'], ['play', 'プレイ中のBGM'], ['menu', 'プレイ中のBGM'], ['o1', '青鬼1体のBGM'], ['o2', '青鬼2体のBGM'], ['o3', '青鬼3体のBGM'], ['warp', '移動時のSE'], ['swon', '牢屋のSE'], ['dead', 'ゲームオーバーのSE'], ['ready', 'カウントダウンのSE'], ['go', 'カウントスタートのSE'], ['clear', '勝利のSE'], ['cresult', '勝利リザルトのSE']];
-const sndLib = { sfx: { list: [], sel: '' }, title: { list: [], sel: '' }, edit: { list: [], sel: '' }, play: { list: [], sel: '' }, menu: { list: [], sel: '' }, o1: { list: [], sel: '' }, o2: { list: [], sel: '' }, o3: { list: [], sel: '' }, dead: { list: [], sel: '' }, ready: { list: [], sel: '' }, go: { list: [], sel: '' }, swon: { list: [], sel: '' }, swoff: { list: [], sel: '' }, warp: { list: [], sel: '' }, clear: { list: [], sel: '' }, cresult: { list: [], sel: '' } };
+const SND_CATS = [['sfx', 'ボタンのSE'], ['title', 'ホーム中のBGM'], ['edit', '編集中のBGM'], ['play', 'プレイ中のBGM'], ['menu', 'プレイ中のBGM'], ['o1', '青鬼1体のBGM'], ['o2', '青鬼2体のBGM'], ['o3', '青鬼3体のBGM'], ['warp', '移動時のSE'], ['stpush', '石像を押した時のSE'], ['swon', '牢屋のSE'], ['dead', 'ゲームオーバーのSE'], ['ready', 'カウントダウンのSE'], ['go', 'カウントスタートのSE'], ['clear', '勝利のSE'], ['cresult', '勝利リザルトのSE']];
+const sndLib = { sfx: { list: [], sel: '' }, title: { list: [], sel: '' }, edit: { list: [], sel: '' }, play: { list: [], sel: '' }, menu: { list: [], sel: '' }, o1: { list: [], sel: '' }, o2: { list: [], sel: '' }, o3: { list: [], sel: '' }, dead: { list: [], sel: '' }, ready: { list: [], sel: '' }, go: { list: [], sel: '' }, swon: { list: [], sel: '' }, swoff: { list: [], sel: '' }, warp: { list: [], sel: '' }, stpush: { list: [], sel: '' }, clear: { list: [], sel: '' }, cresult: { list: [], sel: '' } };
 const sndErr = {};
 const sndId = () => 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const bgm = { title: null, edit: null, play: null, menu: null, o1: null, o2: null, o3: null };
@@ -4348,7 +4368,7 @@ async function applySnd(k) {
     bgmSync();
   }
 }
-const BGM_MIN = 0.1, BGM_MAX = 480, SE_MIN = 1, SE_MAX = 20;
+const BGM_MIN = 0.1, BGM_MAX = 480, SE_MIN = 0.1, SE_MAX = 20;
 async function sndAdd(k, f) {
   const fail = t => {
     sndErr[k] = t;
@@ -5017,18 +5037,6 @@ function updPp(silent) {
       }
     });
   }
-  if (!silent)
-    for (let g = 1; g <= GMAX; g++) {
-      if (on.has(g) !== ppOn.has(g)) {
-        try {
-          const b = oneBuf.swon;
-          if (b)
-            sfxPlay(b);
-        }
-        catch (e) {
-        }
-      }
-    }
   ppOn = on;
   ppK = ks;
 }
@@ -5057,6 +5065,12 @@ function updSt() {
         s.tx = sx + fx;
         s.ty = sy + fy;
         s.mv = { t: 0 };
+        try {
+          if (oneBuf.stpush)
+            sfxPlay(oneBuf.stpush);
+        }
+        catch (e) {
+        }
       }
     }
   }
@@ -5178,13 +5192,6 @@ function updateCore() {
             openG.delete(sg);
           else
             openG.add(sg);
-          try {
-            const b = oneBuf.swon;
-            if (b)
-              sfxPlay(b);
-          }
-          catch (e) {
-          }
         }
       }
     }

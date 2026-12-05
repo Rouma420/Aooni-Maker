@@ -1,3 +1,7 @@
+// ==========================================================
+// 基本設定・定数・画面（ステージ／キャンバス）
+// ==========================================================
+
 const TILE = 48, VIEW_W = 11, SPEED = 4, HALF = TILE / 2, R = 60, LMAX = 8, UNDER = 8, LIM = 1048575, MAXSZ = 200, DEFSZ = 20;
 const $ = id => document.getElementById(id);
 const cv = $('game'), ctx = cv.getContext('2d');
@@ -30,18 +34,26 @@ function resize() {
 }
 addEventListener('resize', resize);
 resize();
+// ==========================================================
+// ゲーム全体の状態（プレイヤー・弾幕・モード・スキン）
+// ==========================================================
+
 let oniSk = null, dmSk = null;
 const bullets = [];
 let dmT = 0, dmV = 0, dmSnds = [];
 const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '' };
 const DM_LIFE = 10000;
-const player = { x: 4 * TILE + HALF, y: 4 * TILE + HALF, tx: 4, ty: 4, moving: false, face: 0, anim: 0 };
+const player = { x: 0 * TILE + HALF, y: 0 * TILE + HALF, tx: 0, ty: 0, moving: false, face: 0, anim: 0 };
 let slide = false, moveD = [0, 0]; // 氷の床：滑走中は操作不能
 let skin = null, sheet = null, mode = 'title', pset = { speed: 4, view: 11, flip: false };
 const START = 2, SNEAK = 3, ERASE = 4, GOAL = 5, GMAX = 64;
 const GCOL = new Array(64).fill('#fff');
 let grpScroll = 0, jlScroll = 0;
 const SW_HOLD = 1000;
+// ==========================================================
+// ギミック状態（牢屋・感圧板）・座標ヘルパー・マップサイズ
+// ==========================================================
+
 function jinit() {
   const o = new Set();
   for (let g = 1; g <= GMAX; g++)
@@ -92,7 +104,11 @@ function setMapSize(w, h) {
   renderEdMenu();
   saveMap();
 }
-let tiles = new Map(), pcol = new Map(), ocol = new Map(), pat = new Map(), start = { x: 4, y: 4 }, starts = new Map([[ckey(4, 4), 1]]), goals = new Map(), sws = new Map(), sts = new Map(), stR = [], tapReq = false, pps = new Map(), ppOn = new Set(), ppK = new Set(), swKind = 'sw', jls = new Map(), openG = new Set(), swGrp = 1, swT = 0, swKey = null, swDone = null, swArm = true, swSess = false, swPrev = false, cleared = false, clearStart = 0, editing = false, tool = 3, ctool = 0, colMode = '', showCol = false, showPcol = false, showOcol = false, AW = DEFSZ, AH = DEFSZ, painting = false;
+// ==========================================================
+// マップデータ・青鬼設定の変数
+// ==========================================================
+
+let tiles = new Map(), pcol = new Map(), ocol = new Map(), pat = new Map(), start = { x: 0, y: 0 }, starts = new Map([[ckey(0, 0), 1]]), goals = new Map(), sws = new Map(), sts = new Map(), stR = [], tapReq = false, pps = new Map(), ppOn = new Set(), ppK = new Set(), swKind = 'sw', jls = new Map(), openG = new Set(), swGrp = 1, swT = 0, swKey = null, swDone = null, swArm = true, swSess = false, swPrev = false, cleared = false, clearStart = 0, editing = false, tool = 3, ctool = 0, colMode = '', showCol = false, showPcol = false, showOcol = false, AW = DEFSZ, AH = DEFSZ, painting = false;
 let oniT = 0, oniAt = 0, oniLoop = 0, oniLoopSec = 10, oniSp = [], gset = { time: 240, text: '', clr: '', img: '', jo: new Array(GMAX).fill(0) };
 const SPAWN_MS = 4000, DROP_MS = 200, ONI_MAX = 200;
 let survT = 0, deadStart = 0, deadShown = false;
@@ -111,6 +127,10 @@ const cN = (v, a, b, d) => {
 };
 const dsN = v => Math.round(cN(v, .5, 30, 4) * 2) / 2, dsOld = v => Math.round(cN(v, 1, 12, 3) * 1.25 * 2) / 2;
 const mkOni = (p, ver) => ({ s: p.length > 2 ? cS(p[2]) : ONI_SPEED, m: p[4] === 1 ? 1 : 0, ax: p[5] === 1 ? 1 : 0, db: p[6] === 1 ? 1 : 0, dn: Math.round(cN(p[7], 1, 36, 16)), di: cN(p[8], .1, 10, 1.5), ds: ver >= 5 ? dsN(p[9]) : dsOld(p[9]), k: p.length > 10 ? String(p[10] || '') : null, w: p[11] === 1 ? 1 : 0, bk: p.length > 12 ? String(p[12] || '') : null, bs: p.length > 13 ? String(p[13] || '') : null, at: p.length > 14 ? Math.round(cN(p[14], 0, 999, 0)) : 0, lp: p.length > 15 ? Math.round(cN(p[15], 0, 999, 0)) : 0 });
+// ==========================================================
+// エディタ状態・レイヤー・取り消し（Undo）履歴
+// ==========================================================
+
 let lay = Array.from({ length: LMAX }, () => new Map()), mapImgs = [], curImg = 0, cl = 1, vis = new Array(LMAX).fill(true), snk = new Array(LMAX).fill(true);
 let edCam = { x: 4 * TILE + HALF, y: 4 * TILE + HALF }, edZoom = 1, panMode = false, panDrag = null, pinch = null, pickHidden = false;
 const ptrs = new Map();
@@ -191,7 +211,7 @@ function setOni(key, v) {
 }
 function syncStart() {
   const it = starts.keys().next();
-  start = it.done ? { x: 4, y: 4 } : { x: kx(it.value), y: ky(it.value) };
+  start = it.done ? { x: 0, y: 0 } : { x: kx(it.value), y: ky(it.value) };
 }
 function clampStarts() {
   syncStart();
@@ -386,12 +406,20 @@ function undo() {
   renderEd();
   saveMap();
 }
+// ==========================================================
+// 画像キャッシュ
+// ==========================================================
+
 const imgC = new Map(), imgById = id => {
   let m = imgC.get(id);
   if (!m && (m = mapImgs.find(x => x.id === id)))
     imgC.set(id, m);
   return m;
 };
+// ==========================================================
+// カウントダウン・HUD・クリア／死亡演出
+// ==========================================================
+
 let readyOn = false, cdTimers = [];
 function cdBeep(buf) {
   if (buf)
@@ -526,6 +554,10 @@ function startDeath() {
   catch (e) {
   }
 }
+// ==========================================================
+// 青鬼・プレイヤーのリセット
+// ==========================================================
+
 function mkOniRt(x, y, v, atMs, noWait) {
   return { sw: noWait ? 0 : SPAWN_MS, tx: x, ty: y, x: x * TILE + HALF, y: y * TILE + HALF, moving: false, face: 0, anim: 0, dir: 1, dt: (v.di || 0) * 1000, dv: 0, s: v.s, m: v.m, ax: v.ax, db: v.db, dn: v.dn, di: v.di, ds: v.ds, k: v.k, w: v.w, bk: v.bk, bs: v.bs, at: atMs, lo: v.lp > 0 ? 1 : 0 };
 }
@@ -541,6 +573,7 @@ function resetOnis() {
   caught = false;
   cleared = false;
   openG = jinit();
+  jOpenPrev = null;
   for (let g = 1; g <= GMAX; g++)
     jp[g] = openG.has(g) ? 1 : 0;
   swT = 0;
@@ -571,6 +604,10 @@ function resetPlayer() {
   survT = 0;
   resetOnis();
 }
+// ==========================================================
+// エディタUI（ツールバー・メニュー・マップ画像）
+// ==========================================================
+
 const ed = $('ed');
 const edMsg = document.createElement('div');
 edMsg.style.cssText = 'flex:1 0 100%;color:#f00;font:13px/1.4 system-ui,sans-serif;display:none';
@@ -770,9 +807,9 @@ function renderEd() {
       jt.textContent = '牢屋の開閉（ゲーム開始時）';
       ed.appendChild(jt);
       const jg = document.createElement('div');
-      jg.style.cssText = 'flex:1 0 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:150px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch';
+      jg.style.cssText = 'flex:1 0 100%;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding-bottom:2px';
       jg.onscroll = () => {
-        jlScroll = jg.scrollTop;
+        jlScroll = jg.scrollLeft;
       };
       for (let g = 1; g <= GMAX; g++) {
         const on = gset.jo[g - 1] === 1;
@@ -781,15 +818,16 @@ function renderEd() {
           saveMap();
           renderEd();
         });
-        jb.style.padding = '0 4px';
+        jb.style.padding = '0 8px';
         jb.style.height = '44px';
         jb.style.flex = 'none';
+        jb.style.minWidth = '72px';
         jg.appendChild(jb);
       }
       ed.appendChild(jg);
-      jg.scrollTop = jlScroll;
+      jg.scrollLeft = jlScroll;
       requestAnimationFrame(() => {
-        jg.scrollTop = jlScroll;
+        jg.scrollLeft = jlScroll;
       });
     }
     (colMode === 'pat' ? [['↑', 1], ['↓', 2], ['←', 3], ['→', 4], ['消', 0]] : (colMode === 'sneak' || colMode === 'jz') ? [['↓', 0], ['↑', SNEAK]] : (colMode === 'start' || colMode === 'ostart') ? [['置く', START], ['✕', 0]] : (colMode === 'goal' || colMode === 'sw' || colMode === 'jl' || colMode === 'st' || colMode === 'ice' || colMode === 'dt' || colMode === 'vn' || colMode === 'wp') ? [['置く', GOAL], ['✕', 0]] : [['○', 0], ['✕', 1]]).forEach(([n, i]) => {
@@ -818,9 +856,13 @@ function renderEd() {
       });
       tb.style.color = '#00f';
       tb.style.fontSize = '18px';
+      tb.style.height = '54px';
       ed.appendChild(tb);
     }
-    ed.appendChild(B('消しゴム', tool === ERASE, () => setTool(ERASE)));
+    const eb = B('消しゴム', tool === ERASE, () => setTool(ERASE));
+    eb.style.height = '54px';
+    eb.style.fontSize = '18px';
+    ed.appendChild(eb);
     const r = B('範囲選択', rangeMode, () => {
       rangeMode = !rangeMode;
       if (rangeMode)
@@ -829,6 +871,8 @@ function renderEd() {
       applyPick();
     });
     rangeBtn = r;
+    r.style.height = '54px';
+    r.style.fontSize = '18px';
     if (!pm) {
       r.disabled = true;
       r.style.opacity = .35;
@@ -860,6 +904,10 @@ function renderEd() {
     bigSt.forEach(k => {
       scBtn.style[k] = '';
       edDone.style[k] = '';
+    });
+    [scBtn, undoBtn, edDone].forEach(b => {
+      b.style.height = '54px';
+      b.style.fontSize = '18px';
     });
     ed.appendChild(scBtn);
     ed.appendChild(undoBtn);
@@ -908,6 +956,12 @@ function setEdMenu(o) {
   $('edMenuBg').classList.toggle('open', o);
 }
 edMenuBtn.onclick = () => {
+  if (menu.classList.contains('open')) {
+    menu.classList.remove('open');
+    renderEdMenu();
+    setEdMenu(true);
+    return;
+  }
   if (edMenuOpen)
     return;
   edSub = '';
@@ -1424,6 +1478,10 @@ function updateMapDrag() {
   }
   applyMapDrag();
 }
+// ==========================================================
+// エディタ：画像クロップ
+// ==========================================================
+
 const crop = $('crop'), ccv = $('cropCv'), cg = ccv.getContext('2d');
 let cImg = null, cSel = null, cSnap = true, cA = null, cK = 1;
 function cropOpen(img) {
@@ -1541,6 +1599,10 @@ $('cropOk').onclick = () => {
     }).catch(() => msg2('画像を読み込めませんでした。'));
   }, 'image/png');
 };
+// ==========================================================
+// エディタ：画像ピッカー・描画・ペイント・ズーム／パン
+// ==========================================================
+
 function buildPick(m) {
   if (pickImg !== m.id) {
     pickImg = m.id;
@@ -1982,6 +2044,10 @@ edDone.onclick = () => {
   renderMaps();
   go('maps');
 };
+// ==========================================================
+// マップ：シリアライズ
+// ==========================================================
+
 function serMap() {
   const T = [];
   tiles.forEach((v, k) => T.push([kx(k), ky(k), v]));
@@ -2026,8 +2092,12 @@ function serMap() {
   ice.forEach((v, k) => IC.push([kx(k), ky(k)]));
   return { v: 5, tri: TR, w: AW, h: AH, tiles: T, pcol: P, ocol: C, pat: PT, goals: GL, sws: SW, pp: PP, st: ST, jls: JL, jz: JZ, ic: IC, dt: DT, vn: VN, wp: WP, start, starts: SP, pset: { s: pset.speed, v: pset.view, f: pset.flip ? 1 : 0 }, gset: { t: gset.time, x: gset.text, cx: gset.clr || '', im: gset.img || '', jo: gset.jo.slice(0, GMAX) }, lay: Ls, onis: O };
 }
+// ==========================================================
+// マップ：保存／読込（IndexedDB）
+// ==========================================================
+
 let maps = [{ id: 1, name: 'マップ1', w: DEFSZ, h: DEFSZ }], curMapId = 1;
-const emptyMapDoc = () => ({ v: 3, w: DEFSZ, h: DEFSZ, tiles: [], pcol: [], ocol: [], start: { x: 4, y: 4 }, lay: Array.from({ length: LMAX }, () => []) });
+const emptyMapDoc = () => ({ v: 3, w: DEFSZ, h: DEFSZ, tiles: [], pcol: [], ocol: [], start: { x: 0, y: 0 }, lay: Array.from({ length: LMAX }, () => []) });
 const dbGet = async (k) => {
   const db = await openDB();
   return new Promise((res, rej) => {
@@ -2200,8 +2270,8 @@ function applyMap(m) {
   lay = Array.from({ length: LMAX }, () => new Map());
   AW = DEFSZ;
   AH = DEFSZ;
-  start = { x: 4, y: 4 };
-  starts = new Map([[ckey(4, 4), 1]]);
+  start = { x: 0, y: 0 };
+  starts = new Map([[ckey(0, 0), 1]]);
   goals = new Map();
   sws = new Map();
   sts = new Map();
@@ -2296,7 +2366,7 @@ function applyMap(m) {
           starts.set(ckey(q[0], q[1]), 1);
       });
       if (!starts.size)
-        starts.set(ckey(4, 4), 1);
+        starts.set(ckey(0, 0), 1);
     }
     else if (m.start && typeof m.start.x === 'number' && typeof m.start.y === 'number' && inRange(m.start.x, m.start.y))
       starts = new Map([[ckey(m.start.x, m.start.y), 1]]);
@@ -2460,6 +2530,10 @@ async function loadMap() {
   renderEd();
   updHomeName();
 }
+// ==========================================================
+// ギミック：データ・画像（牢屋・スイッチ・感圧板・石像）
+// ==========================================================
+
 function viewRange(l, t, w, h) {
   return { x0: Math.max(bx0(), Math.floor(l / TILE)), x1: Math.min(bx1(), Math.floor((l + w) / TILE)), y0: Math.max(by0(), Math.floor(t / TILE)), y1: Math.min(by1(), Math.floor((t + h) / TILE)) };
 }
@@ -2472,6 +2546,7 @@ function fillMapBg(l, t, w, h, col) {
   }
 }
 let jp = new Array(GMAX + 1).fill(0);
+let jOpenPrev = null;
 const JMAX = 3;
 let jlist = Array(JMAX).fill(null), swImg = null, stImg = null, ppImg = null, imgMsg = '', imgMsgFor = '';
 let jz = new Map(), ice = new Map(), dts = new Map(), vns = new Map(), wps = new Map(), wpLock = '';
@@ -2689,6 +2764,10 @@ function setSimg(v) {
   }
 }
 const jlSave = () => jlist.map(o => o ? { n: o.n, u: o.u, g: o.g ? 1 : 0, z: (o.z || []).slice(0, 1024).map(x => x ? 1 : 0) } : null);
+// ==========================================================
+// ギミック画像設定（全マップ共通）
+// ==========================================================
+
 // --- ギミック画像（スイッチ・感圧板・牢屋・石像）：全マップ共通。タイトル画面の「設定」で変更 ---
 let gimStored = false, gimMsg = '';
 let gimChain = Promise.resolve();
@@ -2895,6 +2974,10 @@ function renderGim() {
   if (dl)
     dl.scrollTop = top;
 }
+// ==========================================================
+// 描画：牢屋画像・ギミック・レイヤー・シーン・エディタ
+// ==========================================================
+
 // 牢屋画像：g=true は元のサイズのまま48pxで分割（左下を牢屋マスに合わせる）。g=false は旧形式（幅を1マスに縮小・縦はマス数で分割）
 const jgrid = o => {
   const im = o.el;
@@ -3021,6 +3104,24 @@ function jimgDraw(o, x, y, mode, idx) {
 function updJAnim() {
   if (mode !== 'play')
     return;
+  const jNow = [];
+  for (let g = 1; g <= GMAX; g++)
+    jNow[g] = gOpen(g);
+  if (jOpenPrev) {
+    let jCh = false;
+    for (let g = 1; g <= GMAX; g++)
+      if (jNow[g] !== jOpenPrev[g] && [...jls.values()].includes(g))
+        jCh = true;
+    if (jCh) {
+      try {
+        if (oneBuf.swon)
+          sfxPlay(oneBuf.swon);
+      }
+      catch (e) {
+      }
+    }
+  }
+  jOpenPrev = jNow;
   for (let g = 1; g <= GMAX; g++) {
     const t = gOpen(g) ? 1 : 0;
     if (jp[g] < t)
@@ -3452,6 +3553,10 @@ function drawEditor() {
   starts.forEach((v, k) => ctx.strokeRect(kx(k) * TILE + 1.5 / z, ky(k) * TILE + 1.5 / z, TILE - 3 / z, TILE - 3 / z));
   ctx.restore();
 }
+// ==========================================================
+// 入力（キーボード・仮想スティック）
+// ==========================================================
+
 const keys = {};
 const map = { ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd', ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r' };
 addEventListener('keydown', e => {
@@ -3521,7 +3626,11 @@ function end(e) {
 }
 addEventListener('pointerup', end);
 addEventListener('pointercancel', end);
-const DB_NAME = 'skin_switcher_db', DB_VER = 1, STORE = 'state';
+// ==========================================================
+// スキン：保存／読込（IndexedDB）
+// ==========================================================
+
+const DB_NAME = 'aooni_maker_db', DB_VER = 1, STORE = 'state';
 let dbPromise = null;
 let dbHandle = null;
 function openDB() {
@@ -3672,7 +3781,14 @@ async function loadState() {
     console.warn('読み込みに失敗しました:', e);
   }
 }
+// ==========================================================
+// スキン一覧・詳細UI
+// ==========================================================
+
 const menu = $('menu');
+new MutationObserver(() => {
+  edMenuBtn.textContent = menu.classList.contains('open') ? '戻る' : 'メニュー';
+}).observe(menu, { attributes: true, attributeFilter: ['class'] });
 $('menuBtn').onclick = () => go('home');
 $('close').onclick = () => menu.classList.remove('open');
 function analyze(img) {
@@ -4053,7 +4169,7 @@ function autoScroll() {
     updateDrag();
   }
 }
-function confirmDel(sub) {
+function confirmDel(sub, title, yes) {
   return new Promise(res => {
     let el = document.getElementById('cfm');
     if (!el) {
@@ -4065,6 +4181,8 @@ function confirmDel(sub) {
     const sb = el.querySelector('.cs');
     sb.textContent = sub || '';
     sb.style.display = sub ? '' : 'none';
+    el.querySelector('.ct').textContent = title || '本当に削除しますか？';
+    el.querySelector('.cy').textContent = yes || '削除';
     const done = v => {
       el.classList.remove('on');
       res(v);
@@ -4185,8 +4303,12 @@ $('file').onchange = e => {
   };
   img.src = url;
 };
+// ==========================================================
+// BGM・SE（音設定・再生）
+// ==========================================================
+
 const sfx = { buf: null, blob: null, name: '', ac: null };
-const oneBuf = { dead: null, ready: null, go: null, swon: null, swoff: null, warp: null, clear: null, cresult: null };
+const oneBuf = { dead: null, ready: null, go: null, swon: null, swoff: null, warp: null, stpush: null, clear: null, cresult: null };
 const isOne = k => k === 'sfx' || k in oneBuf;
 const sfxDlg = $('sfxDlg'), sfxMsg = $('sfxMsg');
 const audioCtx = () => sfx.ac || (sfx.ac = new (window.AudioContext || window.webkitAudioContext)());
@@ -4202,8 +4324,8 @@ function sfxPlay(b) {
   s.connect(c.destination);
   s.start();
 }
-const SND_CATS = [['sfx', 'ボタンのSE'], ['title', 'ホーム中のBGM'], ['edit', '編集中のBGM'], ['play', 'プレイ中のBGM'], ['menu', 'プレイ中のBGM'], ['o1', '青鬼1体のBGM'], ['o2', '青鬼2体のBGM'], ['o3', '青鬼3体のBGM'], ['warp', '移動時のSE'], ['swon', '牢屋のSE'], ['dead', 'ゲームオーバーのSE'], ['ready', 'カウントダウンのSE'], ['go', 'カウントスタートのSE'], ['clear', '勝利のSE'], ['cresult', '勝利リザルトのSE']];
-const sndLib = { sfx: { list: [], sel: '' }, title: { list: [], sel: '' }, edit: { list: [], sel: '' }, play: { list: [], sel: '' }, menu: { list: [], sel: '' }, o1: { list: [], sel: '' }, o2: { list: [], sel: '' }, o3: { list: [], sel: '' }, dead: { list: [], sel: '' }, ready: { list: [], sel: '' }, go: { list: [], sel: '' }, swon: { list: [], sel: '' }, swoff: { list: [], sel: '' }, warp: { list: [], sel: '' }, clear: { list: [], sel: '' }, cresult: { list: [], sel: '' } };
+const SND_CATS = [['sfx', 'ボタンのSE'], ['title', 'ホーム中のBGM'], ['edit', '編集中のBGM'], ['play', 'プレイ中のBGM'], ['menu', 'プレイ中のBGM'], ['o1', '青鬼1体のBGM'], ['o2', '青鬼2体のBGM'], ['o3', '青鬼3体のBGM'], ['warp', '移動時のSE'], ['stpush', '石像を押した時のSE'], ['swon', '牢屋のSE'], ['dead', 'ゲームオーバーのSE'], ['ready', 'カウントダウンのSE'], ['go', 'カウントスタートのSE'], ['clear', '勝利のSE'], ['cresult', '勝利リザルトのSE']];
+const sndLib = { sfx: { list: [], sel: '' }, title: { list: [], sel: '' }, edit: { list: [], sel: '' }, play: { list: [], sel: '' }, menu: { list: [], sel: '' }, o1: { list: [], sel: '' }, o2: { list: [], sel: '' }, o3: { list: [], sel: '' }, dead: { list: [], sel: '' }, ready: { list: [], sel: '' }, go: { list: [], sel: '' }, swon: { list: [], sel: '' }, swoff: { list: [], sel: '' }, warp: { list: [], sel: '' }, stpush: { list: [], sel: '' }, clear: { list: [], sel: '' }, cresult: { list: [], sel: '' } };
 const sndErr = {};
 const sndId = () => 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const bgm = { title: null, edit: null, play: null, menu: null, o1: null, o2: null, o3: null };
@@ -4266,7 +4388,7 @@ async function applySnd(k) {
     bgmSync();
   }
 }
-const BGM_MIN = 0.1, BGM_MAX = 480, SE_MIN = 1, SE_MAX = 20;
+const BGM_MIN = 0.1, BGM_MAX = 480, SE_MIN = 0.1, SE_MAX = 20;
 async function sndAdd(k, f) {
   const fail = t => {
     sndErr[k] = t;
@@ -4409,6 +4531,7 @@ const SET_PAGES = { tv: ['タイトル画面設定', 'tvBox'], bgm: ['BGM設定'
 function setHub() {
   allDisarm();
   sfxMsg.textContent = '';
+  $('hubMsg').textContent = '';
   $('setDlg').classList.add('hub');
   $('setDlg').scrollTop = 0;
 }
@@ -4441,6 +4564,108 @@ document.querySelectorAll('#setHub .hubBtn').forEach(b => {
     setPage(b.dataset.p);
   };
 });
+// --- 全データの書き出し／読み込み ---
+const BACKUP_NAME = 'aooni_maker_backup.json';
+const idbReq = r => new Promise((res, rej) => {
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+async function encBackup(v) {
+  if (v instanceof Blob)
+    return { __blob: await blobToDataUrl(v), t: v.type, n: v.name };
+  if (v instanceof ArrayBuffer)
+    return { __ab: await blobToDataUrl(new Blob([v])) };
+  if (Array.isArray(v)) {
+    const a = [];
+    for (const x of v)
+      a.push(await encBackup(x));
+    return a;
+  }
+  if (v && typeof v === 'object') {
+    const o = {};
+    for (const k of Object.keys(v))
+      o[k] = await encBackup(v[k]);
+    return o;
+  }
+  return v;
+}
+async function decBackup(v) {
+  if (Array.isArray(v)) {
+    const a = [];
+    for (const x of v)
+      a.push(await decBackup(x));
+    return a;
+  }
+  if (v && typeof v === 'object') {
+    if (typeof v.__blob === 'string') {
+      const b = dataUrlToBlob(v.__blob), t = v.t || '';
+      return v.n ? new File([b], v.n, { type: t }) : new Blob([b], { type: t });
+    }
+    if (typeof v.__ab === 'string')
+      return await dataUrlToBlob(v.__ab).arrayBuffer();
+    const o = {};
+    for (const k of Object.keys(v))
+      o[k] = await decBackup(v[k]);
+    return o;
+  }
+  return v;
+}
+$('dataExport').onclick = async () => {
+  const msg = $('hubMsg');
+  msg.textContent = '書き出し中…';
+  try {
+    const db = await openDB();
+    const st = dbTx(db, 'readonly').objectStore(STORE);
+    const [keys, vals] = await Promise.all([idbReq(st.getAllKeys()), idbReq(st.getAll())]);
+    const data = [];
+    for (let i = 0; i < keys.length; i++)
+      data.push([keys[i], await encBackup(vals[i])]);
+    const blob = new Blob([JSON.stringify({ app: 'aooni_maker', v: 1, data })], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = BACKUP_NAME;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    msg.textContent = '書き出しました。';
+  }
+  catch (e) {
+    msg.textContent = '書き出しに失敗しました。';
+  }
+};
+$('dataImport').onclick = () => $('dataFile').click();
+$('dataFile').onchange = async e => {
+  const f = e.target.files[0], msg = $('hubMsg');
+  e.target.value = '';
+  if (!f)
+    return;
+  if (!(await confirmDel('現在のデータはすべて上書きされます', 'データを読み込みますか？', '読み込む')))
+    return;
+  msg.textContent = '読み込み中…';
+  try {
+    const j = JSON.parse(await f.text());
+    if (!j || j.app !== 'aooni_maker' || !Array.isArray(j.data))
+      throw new Error('bad file');
+    const items = [];
+    for (const [k, v] of j.data)
+      items.push([k, await decBackup(v)]);
+    const db = await openDB();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const st = tx.objectStore(STORE);
+      st.clear();
+      items.forEach(([k, v]) => st.put(v, k));
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+      tx.onabort = () => rej(tx.error);
+    });
+    location.reload();
+  }
+  catch (err) {
+    msg.textContent = '読み込みに失敗しました。ファイルを確認してください。';
+  }
+};
 $('subBack').onclick = () => {
   allDisarm();
   bgmPrev = '';
@@ -4463,6 +4688,10 @@ addEventListener('pointerup', () => {
   if (c && c.state === 'suspended')
     c.resume();
 }, true);
+// ==========================================================
+// プレイ中のBGM（通常BGM／青鬼接近BGM）
+// ==========================================================
+
 function curBgmKey() {
   return bgmPrev || (mode === 'edit' ? 'edit' : mode === 'play' ? (bgm.menu ? 'menu' : 'play') : 'title');
 }
@@ -4763,6 +4992,10 @@ async function loadSnd() {
   catch (e) {
   }
 }
+// ==========================================================
+// 初期化・起動時の読込
+// ==========================================================
+
 ['pointerup', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, () => {
   if (bgmEl.paused)
     bgmSync();
@@ -4787,6 +5020,10 @@ loadMap();
 loadSnd();
 loadOniImg();
 loadDm();
+// ==========================================================
+// ギミック・当たり判定の更新（プレイヤー移動・石像・感圧板・updateCore）
+// ==========================================================
+
 function dir() {
   const f = pset.flip;
   if (keys.u)
@@ -4820,18 +5057,6 @@ function updPp(silent) {
       }
     });
   }
-  if (!silent)
-    for (let g = 1; g <= GMAX; g++) {
-      if (on.has(g) !== ppOn.has(g)) {
-        try {
-          const b = oneBuf.swon;
-          if (b)
-            sfxPlay(b);
-        }
-        catch (e) {
-        }
-      }
-    }
   ppOn = on;
   ppK = ks;
 }
@@ -4860,6 +5085,12 @@ function updSt() {
         s.tx = sx + fx;
         s.ty = sy + fy;
         s.mv = { t: 0 };
+        try {
+          if (oneBuf.stpush)
+            sfxPlay(oneBuf.stpush);
+        }
+        catch (e) {
+        }
       }
     }
   }
@@ -4981,13 +5212,6 @@ function updateCore() {
             openG.delete(sg);
           else
             openG.add(sg);
-          try {
-            const b = oneBuf.swon;
-            if (b)
-              sfxPlay(b);
-          }
-          catch (e) {
-          }
         }
       }
     }
@@ -5043,6 +5267,10 @@ function updateCore() {
   updateOnis();
   updateDm();
 }
+// ==========================================================
+// 青鬼画像・弾幕の設定・更新・描画
+// ==========================================================
+
 async function setOniImg(blob, name) {
   const img = await loadImageFromBlob(blob);
   oniImg = { img, blob, name };
@@ -5269,6 +5497,10 @@ function drawBullets(camX, camY) {
     ctx.drawImage(im, Math.round(b.x - w / 2), Math.round(b.y - h / 2), w, h);
   }
 }
+// ==========================================================
+// 青鬼設定UI（速度・サウンド・パラメータ）
+// ==========================================================
+
 function saveOniCfg() {
   dbPut('oniCfg', { s: oniSpeed, m: oniMode, a: oniAxis, w: oniWall, at: oniAt, lo: oniLoop, ls: oniLoopSec }).catch(() => {
   });
@@ -5657,6 +5889,10 @@ async function loadOniImg() {
     console.warn(e);
   }
 }
+// ==========================================================
+// 青鬼：スキン・描画
+// ==========================================================
+
 const newSid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 function sid(sk) {
   return sk.id || (sk.id = newSid());
@@ -5693,6 +5929,10 @@ function drawOni(px, py, z, o, k) {
     ctx.fillRect(px + Math.round((TILE - S) / 2), py + TILE - S, S, S);
   }
 }
+// ==========================================================
+// 当たり判定（ヒットボックス）
+// ==========================================================
+
 const HB = TILE * .6;
 const hbox = c => ({ l: c.x - HB / 2, r: c.x + HB / 2, t: c.y - HB / 2, b: c.y + HB / 2 });
 function hitTest(a, b) {
@@ -5724,6 +5964,10 @@ function playerBox() {
   const h = lv === 0 ? .6 : 1.2, b = player.y + HB / 2;
   return { l: player.x - HB / 2, r: player.x + HB / 2, t: b - h * TILE, b };
 }
+// ==========================================================
+// 青鬼：移動・更新
+// ==========================================================
+
 function oniFree(o, x, y) {
   return inMap(x, y) && (o.w || (!ocol.has(ckey(x, y)) && !jailClosed(x, y) && !sws.has(ckey(x, y)) && !stBlock(x, y)));
 }
@@ -5838,6 +6082,10 @@ function updateOnis() {
   if (caught)
     startDeath();
 }
+// ==========================================================
+// プレイヤー描画・ヒットボックス表示
+// ==========================================================
+
 const ANIM_MS = 200; // 歩行アニメの切り替え間隔(ms)
 function drawPlayer(px, py) {
   if (sheet) {
@@ -5953,6 +6201,10 @@ function toggleHb() {
   dbPut('hbCfg', { on: hbShow }).catch(() => {
   });
 }
+// ==========================================================
+// 描画（メイン）・作業中表示・ゲームループ
+// ==========================================================
+
 function draw() {
   if (mode === 'title' || mode === 'home' || mode === 'maps')
     return;
@@ -6066,6 +6318,10 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+// ==========================================================
+// UI・画面遷移（タイトル／ホーム／プレイ／編集）
+// ==========================================================
+
 // --- 画面の切り替え（タイトル／ホーム／プレイ／マップ編集） ---
 function go(m) {
   mode = m;
@@ -6165,6 +6421,10 @@ $('title').onclick = e => {
     go('home');
 };
 $('tSet').onclick = openSfx;
+// ==========================================================
+// タイトル画面：タイトル動画設定
+// ==========================================================
+
 let tvUrl = '', tvName = '';
 const tvLib = { list: [], sel: '' };
 let tvErr = '', tvSaving = Promise.resolve();
@@ -6355,6 +6615,10 @@ function renderTv() {
   renderTv();
 })();
 updTv();
+// ==========================================================
+// デバッグ設定
+// ==========================================================
+
 let invincible = false, wallPass = false;
 function updWp() {
   const b = $('wpSet');
@@ -6409,6 +6673,10 @@ dbGet('hbCfg').then(c => {
   }
 }).catch(() => {
 });
+// ==========================================================
+// マップ一覧・書き出し
+// ==========================================================
+
 // --- マップ一覧 ---
 let mBusy = false, mArm = 0, mArmT = 0;
 function updHomeName() {
@@ -6827,6 +7095,10 @@ $('oRetry').onclick = () => {
   startCountdown();
 };
 $('oHome').onclick = () => go('home');
+// ==========================================================
+// 全データ削除
+// ==========================================================
+
 // 追加したデータ（スキン・マップ・画像・音）をすべて削除
 const allDel = $('allDel');
 let allT = 0;

@@ -619,7 +619,7 @@ const edDone = document.createElement('button');
 edDone.className = 'tl';
 edDone.textContent = '完了';
 edDone.style.cssText = 'background:#8af;color:#000;border-color:#8af';
-let pickCv = null, rangeBtn = null, pickCell = 44, pickOx = 0, pickOy = 0, pickImg = 0, rangeMode = false, pkDrag = null, mapThumbRow = null;
+let pickCv = null, rangeBtn = null, pickCell = 44, pickOx = 0, pickOy = 0, pickImg = 0, rangeMode = true, pkDrag = null, mapThumbRow = null;
 const scBtn = document.createElement('button');
 scBtn.className = 'tl';
 scBtn.textContent = 'スクロール';
@@ -637,11 +637,6 @@ function setPan(on) {
   if (panMode === on)
     return;
   panMode = on;
-  if (on && rangeMode) {
-    rangeMode = false;
-    if (rangeBtn)
-      rangeBtn.classList.remove('on');
-  }
   if (!on) {
     panDrag = null;
     pinch = null;
@@ -858,27 +853,20 @@ function renderEd() {
       tb.style.color = '#00f';
       tb.style.fontSize = '24px';
       tb.style.height = '64px';
-      rowTop.push(tb);
+      rowBot.push(tb);
     }
+    const pb = B('置く', tool === 3 && !!imgById(curImg), () => setTool(3));
+    pb.style.height = '64px';
+    pb.style.fontSize = '24px';
+    if (!imgById(curImg)) {
+      pb.disabled = true;
+      pb.style.opacity = .35;
+    }
+    rowTop.push(pb);
     const eb = B('消す', tool === ERASE, () => setTool(ERASE));
     eb.style.height = '64px';
     eb.style.fontSize = '24px';
     rowTop.push(eb);
-    const r = B('範囲選択', rangeMode, () => {
-      rangeMode = !rangeMode;
-      if (rangeMode)
-        setPan(false);
-      r.classList.toggle('on', rangeMode);
-      applyPick();
-    });
-    rangeBtn = r;
-    r.style.height = '64px';
-    r.style.fontSize = '24px';
-    if (!pm) {
-      r.disabled = true;
-      r.style.opacity = .35;
-    }
-    rowBot.push(r);
   }
   scBtn.classList.toggle('on', panMode);
   undoBtn = B('戻す', false, () => {
@@ -937,7 +925,7 @@ function renderEd() {
     };
     imgRow.appendChild(addLb);
     {
-      const db = B('選んでいる画像を削除', false, async () => {
+      const db = B('画像を削除', false, async () => {
         if (!(await confirmDel('他のマップからも消えます')))
           return;
         delMapImg(curImg);
@@ -1408,7 +1396,7 @@ function onMapImg(e) {
   if (!f)
     return;
   msg2('');
-  rangeMode = false;
+  rangeMode = true;
   const blob = f.slice(0, f.size, f.type), url = URL.createObjectURL(blob), img = new Image();
   img.onload = () => {
     URL.revokeObjectURL(url);
@@ -1599,7 +1587,7 @@ $('cropOk').onclick = () => {
   c.getContext('2d').drawImage(cImg, s.x, s.y, s.w, s.h, 0, 0, s.w, s.h);
   crop.classList.remove('on');
   cImg = null;
-  rangeMode = false;
+  rangeMode = true;
   c.toBlob(b => {
     if (!b) {
       msg2('トリミングに失敗しました。');

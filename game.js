@@ -766,7 +766,7 @@ function renderEd() {
     ch.style.cssText = 'display:none;flex:1 0 100%;color:#8af;font:13px/1.4 system-ui,sans-serif';
     ch.textContent = { sneak: '△（' + LN(cl) + '）：キャラの足元がこのマスより上なら画像が手前、下なら後ろに表示されます', player: '', oni: '青鬼の当たり判定：✕の場所は青鬼が通れません', start: '', ostart: '', goal: 'ゴール：プレイヤーがこのマスに入るとクリアになります', ice: '滑るマス：乗ると止まれるまで滑り続け、その間は操作できません', wp: 'ワープマス：同じ番号のタイルに乗ると、同じ番号の別のタイルへ移動します（3つ以上は番号順に巡回）。青鬼・石像もワープ。プレイ中は透明', dt: '死ぬタイル：プレイ中は透明。プレイヤーが乗ると死亡します（編集中は赤く表示）', vn: '消えるマス：プレイ中は透明。青鬼がこのマスに入ると消えます（編集中は紫で表示）', sw: 'スイッチ：通れないマス。隣から1秒押し続けると、同じ番号の牢屋がすべて開閉します', jl: '牢屋：閉じている間は、プレイヤーも青鬼も通れません' }[colMode];
     const nm = document.createElement('div');
-    nm.style.cssText = 'flex:1 0 100%;box-sizing:border-box;text-align:center;color:#8af;font:var(--fw-b) 25px system-ui,sans-serif;margin-bottom:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    nm.style.cssText = 'flex:1 0 100%;box-sizing:border-box;text-align:center;color:#8af;font:var(--fw-b) 34px system-ui,sans-serif;margin-bottom:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     nm.textContent = { sneak: 'キャラの前後（' + LN(cl) + '）', player: 'プレイヤーの当たり判定', oni: '青鬼の当たり判定', start: 'プレイヤーの登場マス', ostart: '青鬼の登場マス', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', dt: '死ぬタイル', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
     ed.appendChild(nm);
     if (colMode === 'sw')
@@ -1074,7 +1074,7 @@ function renderEdMenuBody() {
   }
   const ttl = document.createElement('span');
   ttl.textContent = { game: 'ゲームシステム', map: 'マップシステム', player: 'プレイヤーシステム', oni: '青鬼システム' }[edSub] || '';
-  ttl.style.cssText = 'font:var(--fw-b) 20px system-ui,sans-serif;color:#8af';
+  ttl.style.cssText = 'font:var(--fw-b) 34px system-ui,sans-serif;color:#8af';
   const col1 = (t) => {
     const r = sec(t);
     r.style.flexDirection = 'column';
@@ -1364,16 +1364,6 @@ function renderEdMenuBody() {
     vb.appendChild(note('プレイ中は透明です。青鬼がこのマスに入ると、その青鬼は消えます（編集中だけ紫で表示）。ループ出現の青鬼を消したいときに使います。現在：' + vns.size + 'マス'));
     return;
   }
-  const r1 = sec('');
-  const lb = document.createElement('label');
-  lb.className = 'tl';
-  lb.style.cssText += 'display:flex;align-items:center;justify-content:center;position:relative';
-  lb.innerHTML = '＋ 画像を追加<input type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">';
-  lb.querySelector('input').onchange = e => {
-    setEdMenu(false);
-    onMapImg(e);
-  };
-  r1.appendChild(lb);
   const r2 = sec('');
   r2.style.flexDirection = 'column';
   r2.style.alignItems = 'stretch';
@@ -1399,7 +1389,7 @@ function renderEdMenuBody() {
     hV = v;
   }, 1, MAXSZ, 1, true));
   r4.appendChild(btn('マップサイズを適用', true, () => setMapSize(wV, hV)));
-  m.insertBefore(r4.parentNode, r1.parentNode);
+  m.insertBefore(r4.parentNode, r2.parentNode);
 }
 function setTool(i) {
   tool = i;

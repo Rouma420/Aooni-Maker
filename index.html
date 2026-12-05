@@ -45,7 +45,7 @@
 
 <!-- ============ タイトル画面 ============ -->
 <div id="title" class="on">
-  <button id="tDbg" style="display:none">デバッグモード</button>
+  <button id="tDbg" style="display:none">デバッグ設定</button>
   <button id="tSet" aria-label="設定">
     <svg width="38" height="38" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 7h24M3 15h24M3 23h24"/></svg>
   </button>
@@ -113,12 +113,15 @@
 <!-- ============ デバッグダイアログ ============ -->
 <div id="dbgDlg">
   <div class="dlg">
-    <div class="dt">デバッグモード</div>
+    <div class="dt">デバッグ設定</div>
     <div class="sc">
       <div class="dbtn"><button class="box" id="invSet">無敵モード：オフ</button></div>
       <div class="dbtn"><button class="box" id="wpSet">自分の壁貫通：オフ</button></div>
       <div class="dbtn"><button class="box hbBtn" id="hbSet">ヒットボックス表示：オフ</button></div>
-      <div class="dbtn"><button class="box" id="hbLvSet">弾幕の当たり判定：自動</button></div>
+      <div class="dbtn"><button class="box" id="hbLvSet">弾幕の当たり判定：ノーマル</button></div>
+      <div class="dbtn"><button class="box" id="dataExport">全データを書き出し</button></div>
+      <div class="dbtn"><button class="box" id="dataImport">全データを読み込み</button></div>
+      <input type="file" id="dataFile" accept=".json,application/json" style="display:none">
       <div class="dbtn"><button class="box" id="allDel">全データを削除</button></div>
       <div id="dbgMsg"></div>
     </div>
@@ -137,9 +140,6 @@
         <button class="box hubBtn" data-p="se">SE設定</button>
         <button class="box hubBtn" data-p="gim">ギミック画像設定</button>
         <button class="box hubBtn" data-p="dbg">デバッグ設定</button>
-        <button class="box hubBtn" id="dataExport">全データを書き出し</button>
-        <button class="box hubBtn" id="dataImport">全データを読み込み</button>
-        <input type="file" id="dataFile" accept=".json,application/json" style="display:none">
         <div id="hubMsg"></div>
       </div>
       <div class="hubClose"><button class="box" id="sfxClose">閉じる</button></div>

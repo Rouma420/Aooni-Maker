@@ -418,9 +418,9 @@ input[type=file] {
   z-index:1;
   background:#f00;
   color:#fff;
-  font:var(--fw-b) calc(16 * var(--u)) system-ui,sans-serif;
-  padding:calc(3 * var(--u)) calc(6 * var(--u));
-  border:2px solid #fff;
+  font:var(--fw-b) calc(11 * var(--u)) system-ui,sans-serif;
+  padding:calc(2 * var(--u)) calc(4 * var(--u));
+  border:1px solid #fff;
 }
 /* ==========================================================
    ダイアログ（詳細・設定・デバッグ）
@@ -1613,3 +1613,27 @@ button.mimg {
 #edMenu:not(.top) .szl{font-size:calc(14 * var(--u));}
 #setSub .tl[style*="width:40px"]{width:calc(54 * var(--u))!important;font-size:calc(20 * var(--u))!important;}
 #edMenu:not(.top) .hubClose .box{height:calc(62 * var(--u));font:var(--fw-b) calc(24 * var(--u)) system-ui,sans-serif;}
+
+/* アイコンの大きさを端末に関係なく一定に（画面幅基準の --u に比例） */
+#tSet svg,#hSet svg {
+  width:calc(38 * var(--u));
+  height:calc(38 * var(--u));
+  flex:none;
+}
+.sb svg {
+  width:calc(22 * var(--u));
+  height:calc(22 * var(--u));
+  flex:none;
+}
+#favOnly svg {
+  width:calc(26 * var(--u));
+  height:calc(24 * var(--u));
+}
+.favBtn svg {
+  width:calc(30 * var(--u));
+  height:calc(28 * var(--u));
+}
+.side .box svg {
+  width:calc(40 * var(--u));
+  height:calc(40 * var(--u));
+}

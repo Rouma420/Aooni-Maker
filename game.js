@@ -3955,8 +3955,8 @@ function art(s, big) {
   }
   if (s) {
     const k = listScale(s) * (big ? 2.7 : LIST_SHRINK);
-    c.style.width = c.width * k + 'px';
-    c.style.height = c.height * k + 'px';
+    c.style.width = 'calc(' + (c.width * k) + 'px * var(--u))';
+    c.style.height = 'calc(' + (c.height * k) + 'px * var(--u))';
   }
   w.appendChild(c);
   return w;
@@ -3971,7 +3971,7 @@ function renderList() {
     const t = tb(s);
     mh = Math.max(mh, t.h * listScale(s) * LIST_SHRINK);
   });
-  gridEl.style.setProperty('--mh', mh + 'px');
+  gridEl.style.setProperty('--mh', 'calc(' + mh + 'px * var(--u))');
   const kw = qEl.value.trim().toLowerCase();
   let n = 0;
   skins.forEach((s, i) => {
@@ -4665,7 +4665,7 @@ async function decBackup(v) {
   return v;
 }
 $('dataExport').onclick = async () => {
-  const msg = $('hubMsg');
+  const msg = $('dbgMsg');
   msg.textContent = '書き出し中…';
   try {
     const db = await openDB();
@@ -4690,7 +4690,7 @@ $('dataExport').onclick = async () => {
 };
 $('dataImport').onclick = () => $('dataFile').click();
 $('dataFile').onchange = async e => {
-  const f = e.target.files[0], msg = $('hubMsg');
+  const f = e.target.files[0], msg = $('dbgMsg');
   e.target.value = '';
   if (!f)
     return;
@@ -5998,7 +5998,7 @@ function boxHit(p, q) {
   return p.l < q.r && p.r > q.l && p.t < q.b && p.b > q.t;
 }
 // プレイヤーの弾幕用の当たり判定：小・中・大の3段階（スキン設定で選ぶ。足元は0.6四方の箱の下端に合わせ、上に伸びる）
-let hbLv = 0; // デバッグ設定：0=自動(スキンの倍率) 1=ミニ 2=ノーマル 3=ドデカ
+let hbLv = 2; // デバッグ設定：1=ミニ 2=ノーマル 3=ドデカ
 function hbLevel() {
   if (hbLv >= 1 && hbLv <= 3)
     return hbLv - 1;
@@ -6703,18 +6703,18 @@ $('dbgClose').onclick = () => {
   openSfx();
 };
 $('hbSet').onclick = toggleHb;
-const HB_LV_NAME = ['自動', 'ミニ', 'ノーマル', 'ドデカ'];
+const HB_LV_NAME = ['', 'ミニ', 'ノーマル', 'ドデカ'];
 function updHbLv() {
   $('hbLvSet').textContent = '弾幕の当たり判定：' + HB_LV_NAME[hbLv];
 }
 $('hbLvSet').onclick = () => {
-  hbLv = (hbLv + 1) % 4;
+  hbLv = hbLv % 3 + 1;
   updHbLv();
   dbPut('hbLv', { v: hbLv }).catch(() => {
   });
 };
 dbGet('hbLv').then(c => {
-  if (c && c.v >= 0 && c.v <= 3) {
+  if (c && c.v >= 1 && c.v <= 3) {
     hbLv = c.v;
     updHbLv();
   }

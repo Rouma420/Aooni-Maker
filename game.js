@@ -5696,15 +5696,15 @@ function drawStrikes(camX, camY) {
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 250) * Math.min(1, (LT_FIRE - tf) / 600);
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 8; i++) {
-        const h = i / 7, wob = Math.sin(tf / 110 + i * 1.7 + s.seed) * TILE * .09 * (h + .3);
-        const r = TILE * (.34 - .2 * h) * (.85 + .15 * Math.sin(tf / 80 + i * 2.3)), by = fy + 4 - h * TILE * (1.1 + .12 * Math.sin(tf / 130 + s.seed));
+        const h = i / 7, wob = Math.sin(tf / 110 + i * 1.7 + s.seed) * TILE * .12 * (h + .3);
+        const r = TILE * (.46 - .26 * h) * (.85 + .15 * Math.sin(tf / 80 + i * 2.3)), by = cy + TILE * .15 - h * TILE * (1.5 + .12 * Math.sin(tf / 130 + s.seed));
         const gr = ctx.createRadialGradient(cx + wob, by, 0, cx + wob, by, r);
         gr.addColorStop(0, i < 3 ? 'rgba(255,255,255,.95)' : s.c);
         gr.addColorStop(.35, s.c);
         gr.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.save();
         ctx.translate(cx + wob, by);
-        ctx.scale(1, 1.45);
+        ctx.scale(1, 1.3);
         ctx.translate(-(cx + wob), -by);
         ctx.globalAlpha = (1 - h * .75) * inten * .85;
         ctx.fillStyle = gr;

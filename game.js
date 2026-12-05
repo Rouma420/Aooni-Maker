@@ -5628,57 +5628,55 @@ function drawStrikes(camX, camY) {
       const top = camY - TILE, bot = fy;
       const ease = 1 - Math.pow(1 - Math.min(1, p / .5), 3);
       ctx.globalCompositeOperation = 'lighter';
-      // 落ちてくる光の柱
-      const head = top + (bot - top) * Math.min(1, p / .12), bw = TILE * (.75 - .35 * p);
-      const gr = ctx.createLinearGradient(cx - bw, 0, cx + bw, 0);
-      gr.addColorStop(0, 'rgba(0,0,0,0)');
-      gr.addColorStop(.35, s.c);
-      gr.addColorStop(.5, '#fff');
-      gr.addColorStop(.65, s.c);
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = Math.max(0, 1 - p * 1.25) * .85;
-      ctx.fillStyle = gr;
-      ctx.fillRect(cx - bw, top, bw * 2, head - top);
-      // 着弾の閃光
-      ctx.globalAlpha = Math.max(0, 1 - p * 2.2);
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.ellipse(cx, fy, TILE * (.5 + .5 * ease), TILE * (.25 + .2 * ease), 0, 0, Math.PI * 2);
-      ctx.fill();
+      // 落ちてくる炎の柱：2本の筋がねじれながら一気に落ちる
+      const head = top + (bot - top) * Math.min(1, p / .18), colA = Math.max(0, 1 - p * 1.6);
+      if (colA > 0) {
+        ctx.shadowColor = s.c;
+        ctx.shadowBlur = TILE * .3;
+        for (let y = top; y < head; y += TILE * .2) {
+          const tw = y / (TILE * .55) + s.t / 45, tp = Math.min(1, (y - top) / Math.max(1, head - top));
+          for (let st = 0; st < 2; st++) {
+            const xx = cx + Math.sin(tw + st * Math.PI) * TILE * .13, rr = TILE * (.15 + .1 * tp);
+            ctx.globalAlpha = colA * (.55 + .4 * tp);
+            ctx.fillStyle = s.c;
+            ctx.beginPath();
+            ctx.arc(xx, y, rr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = colA * .7 * tp;
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(xx, y, rr * .45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.shadowBlur = 0;
+      }
+      // 着弾の白い爆煙
+      for (let q = 0; q < 8; q++) {
+        const ang = ltRnd(s.seed, q + 5) * Math.PI * 2, dist = TILE * (.15 + ltRnd(s.seed, q + 15) * .65) * ease;
+        const px = cx + Math.cos(ang) * dist * 1.4, py = fy - TILE * .15 + Math.sin(ang) * dist * .6 - ease * TILE * .2;
+        const rr = TILE * (.35 + ltRnd(s.seed, q + 25) * .35) * (.4 + .6 * ease);
+        const gp = ctx.createRadialGradient(px, py, 0, px, py, rr);
+        gp.addColorStop(0, 'rgba(255,255,255,1)');
+        gp.addColorStop(.5, 'rgba(255,255,255,.55)');
+        gp.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = Math.max(0, 1 - p * 1.3);
+        ctx.fillStyle = gp;
+        ctx.beginPath();
+        ctx.arc(px, py, rr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = Math.max(0, 1 - p * 1.6) * .45;
+        ctx.fillStyle = s.c;
+        ctx.beginPath();
+        ctx.arc(px, py, rr * .8, 0, Math.PI * 2);
+        ctx.fill();
+      }
       // 地面を走る衝撃
       ctx.globalAlpha = fade * .9;
       ctx.fillStyle = '#fff';
       ctx.beginPath();
       ctx.ellipse(cx, fy, TILE * 2.2 * ease, TILE * .05, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowColor = s.c;
-      ctx.shadowBlur = TILE * .3;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      // 放射状の枝分かれ稲妻
-      for (let b = 0; b < 9; b++) {
-        const side = ltRnd(s.seed, b) < .5 ? -1 : 1;
-        const ang = (side < 0 ? Math.PI : 0) + (ltRnd(s.seed, b + 20) - .5) * 2.2;
-        const len = TILE * (1.1 + ltRnd(s.seed, b + 40) * 1.5) * ease, seg = 6;
-        const path = () => {
-          ctx.beginPath();
-          ctx.moveTo(cx, fy);
-          for (let i = 1; i <= seg; i++) {
-            const f = i / seg, jit = (ltRnd(s.seed, b * 11 + i) - .5) * TILE * .7 * f;
-            ctx.lineTo(cx + Math.cos(ang) * len * f - Math.sin(ang) * jit, fy + Math.sin(ang) * len * f * .8 + Math.cos(ang) * jit - TILE * .1 * f);
-          }
-        };
-        ctx.globalAlpha = fade * .7;
-        ctx.strokeStyle = s.c;
-        ctx.lineWidth = 4;
-        path();
-        ctx.stroke();
-        ctx.globalAlpha = fade;
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 1.6;
-        path();
-        ctx.stroke();
-      }
       // 飛び散る火花
       ctx.shadowBlur = 0;
       ctx.strokeStyle = '#fff';

@@ -807,9 +807,9 @@ function renderEd() {
       jt.textContent = '牢屋の開閉（ゲーム開始時）';
       ed.appendChild(jt);
       const jg = document.createElement('div');
-      jg.style.cssText = 'flex:1 0 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:150px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch';
+      jg.style.cssText = 'flex:1 0 100%;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding-bottom:2px';
       jg.onscroll = () => {
-        jlScroll = jg.scrollTop;
+        jlScroll = jg.scrollLeft;
       };
       for (let g = 1; g <= GMAX; g++) {
         const on = gset.jo[g - 1] === 1;
@@ -818,15 +818,16 @@ function renderEd() {
           saveMap();
           renderEd();
         });
-        jb.style.padding = '0 4px';
+        jb.style.padding = '0 8px';
         jb.style.height = '44px';
         jb.style.flex = 'none';
+        jb.style.minWidth = '72px';
         jg.appendChild(jb);
       }
       ed.appendChild(jg);
-      jg.scrollTop = jlScroll;
+      jg.scrollLeft = jlScroll;
       requestAnimationFrame(() => {
-        jg.scrollTop = jlScroll;
+        jg.scrollLeft = jlScroll;
       });
     }
     (colMode === 'pat' ? [['↑', 1], ['↓', 2], ['←', 3], ['→', 4], ['消', 0]] : (colMode === 'sneak' || colMode === 'jz') ? [['↓', 0], ['↑', SNEAK]] : (colMode === 'start' || colMode === 'ostart') ? [['置く', START], ['✕', 0]] : (colMode === 'goal' || colMode === 'sw' || colMode === 'jl' || colMode === 'st' || colMode === 'ice' || colMode === 'dt' || colMode === 'vn' || colMode === 'wp') ? [['置く', GOAL], ['✕', 0]] : [['○', 0], ['✕', 1]]).forEach(([n, i]) => {
@@ -945,6 +946,12 @@ function setEdMenu(o) {
   $('edMenuBg').classList.toggle('open', o);
 }
 edMenuBtn.onclick = () => {
+  if (menu.classList.contains('open')) {
+    menu.classList.remove('open');
+    renderEdMenu();
+    setEdMenu(true);
+    return;
+  }
   if (edMenuOpen)
     return;
   edSub = '';
@@ -3769,6 +3776,9 @@ async function loadState() {
 // ==========================================================
 
 const menu = $('menu');
+new MutationObserver(() => {
+  edMenuBtn.textContent = menu.classList.contains('open') ? '戻る' : 'メニュー';
+}).observe(menu, { attributes: true, attributeFilter: ['class'] });
 $('menuBtn').onclick = () => go('home');
 $('close').onclick = () => menu.classList.remove('open');
 function analyze(img) {

@@ -1466,23 +1466,26 @@ button.mimg {
   touch-action:manipulation;
 }
 #dbgDlg .dlg {
-  gap:16px;
+  gap:12px;
   padding:22px 20px 26px;
 }
 #dbgDlg .dt {
-  margin-bottom:4px;
+  margin-bottom:12px;
 }
 #dbgDlg .dbtn .box {
   width:100%;
-  height:62px;
+  height:54px;
   flex:none;
-  font:var(--fw-b) 20px system-ui,sans-serif;
+  font:var(--fw-b) 18px system-ui,sans-serif;
 }
 #dbgMsg {
-  color:#f88;
-  font-size:14px;
-  text-align:center;
-  min-height:0;
+  color:#f00;
+  font-size:13px;
+  line-height:1.4;
+  flex:none;
+}
+#dbgMsg:empty {
+  display:none;
 }
 #tSet {
   position:absolute;

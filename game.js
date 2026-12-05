@@ -942,7 +942,7 @@ function renderEd() {
     }
     ed.appendChild(imgRow);
     const listRow = document.createElement('div');
-    listRow.style.cssText = 'flex:1 0 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start;max-height:calc(var(--sh) * 0.24);overflow-y:auto;padding:2px;touch-action:pan-y;scrollbar-width:none';
+    listRow.style.cssText = 'flex:1 0 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start;max-height:calc((var(--sw) - 36px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) / 3 + 4px);overflow-y:auto;padding:2px;touch-action:pan-y;scrollbar-width:none';
     listRow.addEventListener('touchmove', e => {
       if (mapDrag && e.cancelable)
         e.preventDefault();

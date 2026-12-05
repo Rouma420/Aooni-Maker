@@ -610,7 +610,7 @@ function resetPlayer() {
 
 const ed = $('ed');
 const edMsg = document.createElement('div');
-edMsg.style.cssText = 'flex:1 0 100%;color:#f00;font:13px/1.4 system-ui,sans-serif;display:none';
+edMsg.style.cssText = 'flex:1 0 100%;color:#f00;font:calc(13 * var(--u))/1.4 system-ui,sans-serif;display:none';
 function msg2(t) {
   edMsg.textContent = t;
   edMsg.style.display = t ? 'block' : 'none';
@@ -720,7 +720,7 @@ function renderEd() {
     return b;
   };
   const bot = document.createElement('div');
-  bot.style.cssText = 'flex:1 0 100%;display:flex;gap:8px';
+  bot.style.cssText = 'flex:1 0 100%;display:flex;gap:calc(8 * var(--u))';
   const rowTop = [], rowBot = [];
   const pm = !colMode && !sysMode && tool === 3 && imgById(curImg);
   if (!colMode && !sysMode) {
@@ -731,16 +731,16 @@ function renderEd() {
         pickHidden = !pickHidden;
         renderEd();
       });
-      tg.style.cssText = 'flex:none;height:64px;font-size:24px';
+      tg.style.cssText = 'flex:none;height:calc(64 * var(--u));font-size:calc(24 * var(--u))';
       const tbox = document.createElement('div');
-      tbox.style.cssText = 'position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:-72px;display:flex;gap:6px;z-index:5';
+      tbox.style.cssText = 'position:absolute;right:calc(calc(10 * var(--u)) + env(safe-area-inset-right,0px));top:calc(-72 * var(--u));display:flex;gap:calc(6 * var(--u));z-index:5';
       tbox.appendChild(tg);
       ed.appendChild(tbox);
     }
   }
   if (sysMode) {
     const hint = document.createElement('div');
-    hint.style.cssText = 'flex:1 0 100%;color:#8af;font:13px/1.4 system-ui,sans-serif';
+    hint.style.cssText = 'flex:1 0 100%;color:#8af;font:calc(13 * var(--u))/1.4 system-ui,sans-serif';
     if (sysMode === 'player') {
     }
     else {
@@ -758,10 +758,10 @@ function renderEd() {
   }
   else if (colMode) {
     const ch = document.createElement('div');
-    ch.style.cssText = 'display:none;flex:1 0 100%;color:#8af;font:13px/1.4 system-ui,sans-serif';
+    ch.style.cssText = 'display:none;flex:1 0 100%;color:#8af;font:calc(13 * var(--u))/1.4 system-ui,sans-serif';
     ch.textContent = { sneak: '△（' + LN(cl) + '）：キャラの足元がこのマスより上なら画像が手前、下なら後ろに表示されます', player: '', oni: '青鬼の当たり判定：✕の場所は青鬼が通れません', start: '', ostart: '', goal: 'ゴール：プレイヤーがこのマスに入るとクリアになります', ice: '滑るマス：乗ると止まれるまで滑り続け、その間は操作できません', wp: 'ワープマス：同じ番号のタイルに乗ると、同じ番号の別のタイルへ移動します（3つ以上は番号順に巡回）。青鬼・石像もワープ。プレイ中は透明', dt: '死ぬタイル：プレイ中は透明。プレイヤーが乗ると死亡します（編集中は赤く表示）', vn: '消えるマス：プレイ中は透明。青鬼がこのマスに入ると消えます（編集中は紫で表示）', sw: 'スイッチ：通れないマス。隣から1秒押し続けると、同じ番号の牢屋がすべて開閉します', jl: '牢屋：閉じている間は、プレイヤーも青鬼も通れません' }[colMode];
     const nm = document.createElement('div');
-    nm.style.cssText = 'flex:1 0 100%;box-sizing:border-box;text-align:center;color:#8af;font:var(--fw-b) 34px system-ui,sans-serif;margin-bottom:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    nm.style.cssText = 'flex:1 0 100%;box-sizing:border-box;text-align:center;color:#8af;font:var(--fw-b) calc(34 * var(--u)) system-ui,sans-serif;margin-bottom:calc(18 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     nm.textContent = { sneak: 'キャラの前後（' + LN(cl) + '）', player: 'プレイヤーの当たり判定', oni: '青鬼の当たり判定', start: 'プレイヤーの登場マス', ostart: '青鬼の登場マス', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', dt: '死ぬタイル', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
     ed.appendChild(nm);
     if (colMode === 'sw')
@@ -775,17 +775,17 @@ function renderEd() {
     if (colMode === 'sw' || colMode === 'jl' || colMode === 'wp')
     {
       const gr = document.createElement('div');
-      gr.style.cssText = 'flex:1 0 100%;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding-bottom:2px';
+      gr.style.cssText = 'flex:1 0 100%;display:flex;gap:calc(6 * var(--u));overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding-bottom:2px';
       for (let g = 1; g <= GMAX; g++) {
         const gb = B(String(g), swGrp === g, () => {
           swGrp = g;
           ctool = GOAL;
           renderEd();
         });
-        gb.style.fontSize = '18px';
+        gb.style.fontSize = 'calc(18 * var(--u))';
         gb.style.flex = 'none';
-        gb.style.minWidth = '56px';
-        gb.style.padding = '0 6px';
+        gb.style.minWidth = 'calc(56 * var(--u))';
+        gb.style.padding = '0 calc(6 * var(--u))';
         gr.appendChild(gb);
       }
       gr.onscroll = () => {
@@ -799,11 +799,11 @@ function renderEd() {
     }
     if (colMode === 'jl') {
       const jt = document.createElement('div');
-      jt.style.cssText = 'flex:1 0 100%;color:#8af;font:var(--fw-b) 13px system-ui,sans-serif';
+      jt.style.cssText = 'flex:1 0 100%;color:#8af;font:var(--fw-b) calc(13 * var(--u)) system-ui,sans-serif';
       jt.textContent = '牢屋の開閉（ゲーム開始時）';
       ed.appendChild(jt);
       const jg = document.createElement('div');
-      jg.style.cssText = 'flex:1 0 100%;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding-bottom:2px';
+      jg.style.cssText = 'flex:1 0 100%;display:flex;gap:calc(6 * var(--u));overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding-bottom:2px';
       jg.onscroll = () => {
         jlScroll = jg.scrollLeft;
       };
@@ -814,10 +814,10 @@ function renderEd() {
           saveMap();
           renderEd();
         });
-        jb.style.padding = '0 8px';
-        jb.style.height = '44px';
+        jb.style.padding = '0 calc(8 * var(--u))';
+        jb.style.height = 'calc(44 * var(--u))';
         jb.style.flex = 'none';
-        jb.style.minWidth = '72px';
+        jb.style.minWidth = 'calc(72 * var(--u))';
         jg.appendChild(jb);
       }
       ed.appendChild(jg);
@@ -833,7 +833,7 @@ function renderEd() {
         renderEd();
       });
       if (n.length === 1)
-        b.style.fontSize = '18px';
+        b.style.fontSize = 'calc(18 * var(--u))';
       if (colMode === 'sneak' || colMode === 'jz')
         b.style.color = n === '↓' ? '#f00' : '#00f';
       else if (n === '○' || (n === '✕' && colMode !== 'start' && colMode !== 'ostart' && colMode !== 'goal' && colMode !== 'sw' && colMode !== 'jl' && colMode !== 'st' && colMode !== 'ice' && colMode !== 'dt' && colMode !== 'vn' && colMode !== 'wp'))
@@ -851,21 +851,21 @@ function renderEd() {
         renderEd();
       });
       tb.style.color = '#00f';
-      tb.style.fontSize = '24px';
-      tb.style.height = '64px';
+      tb.style.fontSize = 'calc(24 * var(--u))';
+      tb.style.height = 'calc(64 * var(--u))';
       rowBot.push(tb);
     }
     const pb = B('置く', tool === 3 && !!imgById(curImg), () => setTool(3));
-    pb.style.height = '64px';
-    pb.style.fontSize = '24px';
+    pb.style.height = 'calc(64 * var(--u))';
+    pb.style.fontSize = 'calc(24 * var(--u))';
     if (!imgById(curImg)) {
       pb.disabled = true;
       pb.style.opacity = .35;
     }
     rowTop.push(pb);
     const eb = B('消す', tool === ERASE, () => setTool(ERASE));
-    eb.style.height = '64px';
-    eb.style.fontSize = '24px';
+    eb.style.height = 'calc(64 * var(--u))';
+    eb.style.fontSize = 'calc(24 * var(--u))';
     rowTop.push(eb);
   }
   scBtn.classList.toggle('on', panMode);
@@ -876,12 +876,12 @@ function renderEd() {
   if (colMode) {
     undoBtn.style.cssText = '';
     const bot2 = document.createElement('div');
-    bot2.style.cssText = 'flex:1 0 100%;display:flex;gap:8px';
+    bot2.style.cssText = 'flex:1 0 100%;display:flex;gap:calc(8 * var(--u))';
     bot.appendChild(undoBtn);
     bot2.append(scBtn, edDone);
     [...bot.children, ...bot2.children].forEach(b => {
-      b.style.height = '64px';
-      b.style.fontSize = '24px';
+      b.style.height = 'calc(64 * var(--u))';
+      b.style.fontSize = 'calc(24 * var(--u))';
       b.style.flex = '1 1 0';
       b.style.minWidth = '0';
       b.style.padding = '0';
@@ -895,14 +895,14 @@ function renderEd() {
       edDone.style[k] = '';
     });
     [scBtn, undoBtn, edDone].forEach(b => {
-      b.style.height = '64px';
-      b.style.fontSize = '24px';
+      b.style.height = 'calc(64 * var(--u))';
+      b.style.fontSize = 'calc(24 * var(--u))';
     });
     rowTop.push(undoBtn);
     rowBot.push(scBtn, edDone);
     [rowTop, rowBot].forEach(items => {
       const row = document.createElement('div');
-      row.style.cssText = 'flex:1 0 100%;display:flex;gap:6px';
+      row.style.cssText = 'flex:1 0 100%;display:flex;gap:calc(6 * var(--u))';
       items.forEach(b => {
         b.style.flex = '1 1 0';
         b.style.minWidth = '0';
@@ -915,10 +915,10 @@ function renderEd() {
   updUndo();
   if (!colMode && !sysMode) {
     const imgRow = document.createElement('div');
-    imgRow.style.cssText = 'flex:1 0 100%;display:flex;gap:6px';
+    imgRow.style.cssText = 'flex:1 0 100%;display:flex;gap:calc(6 * var(--u))';
     const addLb = document.createElement('label');
     addLb.className = 'tl';
-    addLb.style.cssText += 'display:flex;align-items:center;justify-content:center;position:relative;flex:1 1 0;min-width:0;height:64px;font-size:24px';
+    addLb.style.cssText += 'display:flex;align-items:center;justify-content:center;position:relative;flex:1 1 0;min-width:0;height:calc(64 * var(--u));font-size:calc(24 * var(--u))';
     addLb.innerHTML = '＋ 画像を追加<input type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">';
     addLb.querySelector('input').onchange = e => {
       onMapImg(e);
@@ -933,16 +933,16 @@ function renderEd() {
       db.classList.add('dl');
       db.style.flex = '1 1 0';
       db.style.minWidth = '0';
-      db.style.height = '64px';
-      db.style.fontSize = '24px';
-      db.style.padding = '0 4px';
+      db.style.height = 'calc(64 * var(--u))';
+      db.style.fontSize = 'calc(24 * var(--u))';
+      db.style.padding = '0 calc(4 * var(--u))';
       if (!imgById(curImg))
         db.disabled = true;
       imgRow.appendChild(db);
     }
     ed.appendChild(imgRow);
     const listRow = document.createElement('div');
-    listRow.style.cssText = 'flex:1 0 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start;max-height:calc((var(--sw) - 36px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) / 3 + 4px);overflow-y:auto;padding:2px;touch-action:pan-y;scrollbar-width:none';
+    listRow.style.cssText = 'flex:1 0 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(6 * var(--u));align-content:start;max-height:calc((var(--sw) - calc(36 * var(--u)) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) / 3 + calc(4 * var(--u)));overflow-y:auto;padding:2px;touch-action:pan-y;scrollbar-width:none';
     listRow.addEventListener('touchmove', e => {
       if (mapDrag && e.cancelable)
         e.preventDefault();
@@ -1032,8 +1032,8 @@ function renderEdMenuBody() {
   };
   const rowOf = (sel, eye) => {
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:6px';
-    sel.style.cssText = 'flex:1 1 auto;text-align:left;padding:0 12px';
+    row.style.cssText = 'display:flex;gap:calc(6 * var(--u))';
+    sel.style.cssText = 'flex:1 1 auto;text-align:left;padding:0 calc(12 * var(--u))';
     eye.style.cssText = 'flex:none;width:52px;padding:0';
     row.appendChild(sel);
     row.appendChild(eye);
@@ -1043,10 +1043,10 @@ function renderEdMenuBody() {
     const ht = document.createElement('div');
     ht.className = 'dt';
     ht.textContent = 'メニュー';
-    ht.style.marginBottom = '4px';
+    ht.style.marginBottom = 'calc(4 * var(--u))';
     m.appendChild(ht);
     const tp = sec('');
-    tp.style.gap = '20px';
+    tp.style.gap = 'calc(20 * var(--u))';
     tp.style.flexDirection = 'column';
     tp.style.alignItems = 'stretch';
     [['game', 'ゲームシステム'], ['map', 'マップシステム'], ['player', 'プレイヤーシステム'], ['oni', '青鬼システム']].forEach(([k, t]) => {
@@ -1054,7 +1054,7 @@ function renderEdMenuBody() {
         edSub = k;
         renderEdMenu();
       });
-      b.style.cssText = 'width:100%;height:62px;flex:none;font:var(--fw-b) 24px system-ui,sans-serif';
+      b.style.cssText = 'width:100%;height:calc(62 * var(--u));flex:none;font:var(--fw-b) calc(24 * var(--u)) system-ui,sans-serif';
       tp.appendChild(b);
     });
     const cr = document.createElement('div');
@@ -1067,7 +1067,7 @@ function renderEdMenuBody() {
   }
   const ttl = document.createElement('span');
   ttl.textContent = { game: 'ゲームシステム', map: 'マップシステム', player: 'プレイヤーシステム', oni: '青鬼システム' }[edSub] || '';
-  ttl.style.cssText = 'font:var(--fw-b) 34px system-ui,sans-serif;color:#8af';
+  ttl.style.cssText = 'font:var(--fw-b) calc(34 * var(--u)) system-ui,sans-serif;color:#8af';
   const col1 = (t) => {
     const r = sec(t);
     r.style.flexDirection = 'column';
@@ -1121,7 +1121,7 @@ function renderEdMenuBody() {
     if (imgMsg) {
       const em = document.createElement('div');
       em.textContent = imgMsg;
-      em.style.cssText = 'color:#f00;font:13px/1.4 system-ui,sans-serif';
+      em.style.cssText = 'color:#f00;font:calc(13 * var(--u))/1.4 system-ui,sans-serif';
       host.appendChild(em);
       imgMsg = '';
     }
@@ -1147,7 +1147,7 @@ function renderEdMenuBody() {
     }));
     const ps = col1('プレイヤーの設定');
     const pd = document.createElement('div');
-    pd.style.cssText = 'display:flex;flex-direction:column;gap:8px;width:100%';
+    pd.style.cssText = 'display:flex;flex-direction:column;gap:calc(8 * var(--u));width:100%';
     pd.appendChild(stepper('速さ', () => pset.speed, v => {
       pset.speed = v;
       saveMap();
@@ -1182,7 +1182,7 @@ function renderEdMenuBody() {
       pv.style.backgroundImage = 'url("' + gset.img + '")';
     th.appendChild(pv);
     const tr = document.createElement('div');
-    tr.style.cssText = 'display:flex;gap:8px;width:100%';
+    tr.style.cssText = 'display:flex;gap:calc(8 * var(--u));width:100%';
     const fi = document.createElement('input');
     fi.type = 'file';
     fi.accept = 'image/*';
@@ -1227,7 +1227,7 @@ function renderEdMenuBody() {
     ta.maxLength = 40;
     ta.rows = 3;
     ta.placeholder = '';
-    ta.style.cssText = 'width:100%;box-sizing:border-box;background:#000;color:#fff;border:2px solid #fff;border-radius:0;padding:8px;font:14px/1.5 system-ui,sans-serif;resize:none';
+    ta.style.cssText = 'width:100%;box-sizing:border-box;background:#000;color:#fff;border:2px solid #fff;border-radius:0;padding:calc(8 * var(--u));font:calc(14 * var(--u))/1.5 system-ui,sans-serif;resize:none';
     ta.onchange = () => {
       gset.text = ta.value.slice(0, 40);
       saveMap();
@@ -1239,7 +1239,7 @@ function renderEdMenuBody() {
     ci.type = 'text';
     ci.maxLength = 8;
     ci.value = gset.clr || '';
-    ci.style.cssText = 'width:100%;box-sizing:border-box;background:#000;color:#fff;border:2px solid #fff;border-radius:0;padding:0 8px;font:18px system-ui,sans-serif;outline:0;user-select:text;-webkit-user-select:text';
+    ci.style.cssText = 'width:100%;box-sizing:border-box;background:#000;color:#fff;border:2px solid #fff;border-radius:0;padding:0 calc(8 * var(--u));font:calc(18 * var(--u)) system-ui,sans-serif;outline:0;user-select:text;-webkit-user-select:text';
     ci.onchange = () => {
       gset.clr = ci.value.slice(0, 8);
       saveMap();
@@ -1248,12 +1248,12 @@ function renderEdMenuBody() {
     cx.appendChild(note('クリアしたときに画面に表示される文字です（8文字まで）。空欄なら「クリア」と表示されます。'));
     const g = col1('残り時間');
     const gd = document.createElement('div');
-    gd.style.cssText = 'display:flex;flex-direction:column;gap:8px;width:100%';
+    gd.style.cssText = 'display:flex;flex-direction:column;gap:calc(8 * var(--u));width:100%';
     const tmS = stepper('残り時間', () => gset.time, v => {
       gset.time = v;
       saveMap();
     }, 10, 3600, 1, true);
-    tmS.firstChild.style.cssText = 'font:var(--fw-b) 18px system-ui,sans-serif;color:#8af';
+    tmS.firstChild.style.cssText = 'font:var(--fw-b) calc(18 * var(--u)) system-ui,sans-serif;color:#8af';
     gd.appendChild(tmS);
     g.appendChild(gd);
     g.appendChild(note('10〜3600秒。残り時間が0になると死亡します。'));
@@ -1620,7 +1620,7 @@ function buildPick(m) {
   c.width = m.img.width;
   c.height = m.img.height;
   pickCv = c;
-  c.style.cssText = 'display:block;position:absolute;left:' + pickOx + 'px;top:' + pickOy + 'px;image-rendering:pixelated;width:' + m.w * pickCell + 'px;height:' + m.h * pickCell + 'px;touch-action:none;background:repeating-conic-gradient(#555 0 25%,#777 0 50%) 0 0/16px 16px';
+  c.style.cssText = 'display:block;position:absolute;left:' + pickOx + 'px;top:' + pickOy + 'px;image-rendering:pixelated;width:' + m.w * pickCell + 'px;height:' + m.h * pickCell + 'px;touch-action:none;background:repeating-conic-gradient(#555 0 25%,#777 0 50%) 0 0/calc(16 * var(--u)) calc(16 * var(--u))';
   const cell = e => {
     const r = c.getBoundingClientRect();
     return { x: Math.max(0, Math.min(m.w - 1, Math.floor((e.clientX - r.left) / r.width * m.w))), y: Math.max(0, Math.min(m.h - 1, Math.floor((e.clientY - r.top) / r.height * m.h))) };
@@ -2158,7 +2158,7 @@ function saveToast(t) {
   if (!d) {
     d = document.createElement('div');
     d.id = 'saveToast';
-    d.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99999;background:#c0392b;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;font-weight:bold;max-width:calc(var(--sw) * 0.9);text-align:center;pointer-events:none';
+    d.style.cssText = 'position:fixed;left:50%;top:calc(12 * var(--u));transform:translateX(-50%);z-index:99999;background:#c0392b;color:#fff;padding:calc(8 * var(--u)) calc(14 * var(--u));border-radius:calc(8 * var(--u));font-size:calc(14 * var(--u));font-weight:bold;max-width:calc(var(--sw) * 0.9);text-align:center;pointer-events:none';
     $('stage').appendChild(d);
   }
   d.textContent = t;
@@ -2590,7 +2590,7 @@ function jPick(u, z0, done, grid) {
     ov.id = 'jpick';
     ov.style.cssText = 'position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none';
     const hint = document.createElement('div');
-    hint.style.cssText = 'flex:none;padding:6px 10px;background:#eef1ff;color:#222;font:12px/1.4 system-ui,sans-serif';
+    hint.style.cssText = 'flex:none;padding:calc(6 * var(--u)) calc(10 * var(--u));background:#eef1ff;color:#222;font:calc(12 * var(--u))/1.4 system-ui,sans-serif';
     hint.textContent = (grid ? w + '×' + hh + 'px（横' + cols + '×縦' + n + 'マス）　' : '') + '↓＝キャラの後ろ　↑＝キャラの手前（足元がマスの下端より上なら手前）';
     const area = document.createElement('div');
     area.style.cssText = 'flex:1;min-height:0;display:flex;overflow:auto;background:#fff';
@@ -2683,11 +2683,11 @@ function jPick(u, z0, done, grid) {
     };
     area.appendChild(c);
     const bar = document.createElement('div');
-    bar.style.cssText = 'display:flex;gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#000;border-top:2px solid #8af';
+    bar.style.cssText = 'display:flex;gap:calc(6 * var(--u));padding:calc(10 * var(--u)) calc(10 * var(--u)) calc(calc(10 * var(--u)) + env(safe-area-inset-bottom,0px));background:#000;border-top:2px solid #8af';
     const mk = (t, on, fn) => {
       const b = document.createElement('button');
       b.className = 'tl' + (on ? ' on' : '');
-      b.style.padding = '0 6px';
+      b.style.padding = '0 calc(6 * var(--u))';
       b.textContent = t;
       b.onclick = fn;
       bar.appendChild(b);
@@ -2705,7 +2705,7 @@ function jPick(u, z0, done, grid) {
     });
     bd.style.color = '#f00';
     bu.style.color = '#00f';
-    bd.style.fontSize = bu.style.fontSize = '18px';
+    bd.style.fontSize = bu.style.fontSize = 'calc(18 * var(--u))';
     if (grid && (cols > 4 || n > 4)) {
       const bp = mk('移動', false, () => {
         pan = !pan;
@@ -2820,7 +2820,7 @@ async function gimLoad() {
 }
 function gimCard(host, o, name, put) {
   const card = document.createElement('div');
-  card.style.cssText = 'display:flex;flex-direction:column;gap:6px;width:100%;padding:6px;border:1px solid #8af';
+  card.style.cssText = 'display:flex;flex-direction:column;gap:calc(6 * var(--u));width:100%;padding:calc(6 * var(--u));border:1px solid #8af';
   const tl = (t, fn) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -2864,14 +2864,14 @@ function gimCard(host, o, name, put) {
     renderGim();
   };
   const r1 = document.createElement('div');
-  r1.style.cssText = 'display:flex;gap:6px;align-items:stretch';
+  r1.style.cssText = 'display:flex;gap:calc(6 * var(--u));align-items:stretch';
   const th = document.createElement(o ? 'img' : 'div');
   if (o)
     th.src = o.u;
-  th.style.cssText = 'flex:none;width:44px;height:44px;object-fit:contain;background:#222';
+  th.style.cssText = 'flex:none;width:calc(44 * var(--u));height:calc(44 * var(--u));object-fit:contain;background:#222';
   const ni = document.createElement('div');
   ni.textContent = name;
-  ni.style.cssText = 'flex:1 1 auto;min-width:0;height:44px;line-height:40px;padding:0 12px;background:#000;color:#fff;border:2px solid #8af;border-radius:22px;font:15px system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis';
+  ni.style.cssText = 'flex:1 1 auto;min-width:0;height:calc(44 * var(--u));line-height:calc(40 * var(--u));padding:0 calc(12 * var(--u));background:#000;color:#fff;border:2px solid #8af;border-radius:calc(22 * var(--u));font:calc(15 * var(--u)) system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis';
   const rm = tl('削除', async () => {
     if (!(await confirmDel()))
       return;
@@ -2879,7 +2879,7 @@ function gimCard(host, o, name, put) {
     done();
   });
   rm.classList.add('dl');
-  rm.style.cssText += ';flex:none;width:60px;padding:0';
+  rm.style.cssText += ';flex:none;width:calc(60 * var(--u));padding:0';
   if (!o) {
     rm.disabled = true;
     rm.style.opacity = .35;
@@ -2888,7 +2888,7 @@ function gimCard(host, o, name, put) {
   r1.appendChild(ni);
   r1.appendChild(rm);
   const r2 = document.createElement('div');
-  r2.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+  r2.style.cssText = 'display:flex;gap:calc(6 * var(--u));flex-wrap:wrap';
   if (o) {
     r2.appendChild(fl('画像変更')(u => {
       jPick(u, o.g ? o.z : [], z => {
@@ -2929,7 +2929,7 @@ function gimCard(host, o, name, put) {
     const G = jgrid(o);
     if (G.ok) {
       const inf = document.createElement('div');
-      inf.style.cssText = 'color:#8af;font:12px/1.4 system-ui,sans-serif';
+      inf.style.cssText = 'color:#8af;font:calc(12 * var(--u))/1.4 system-ui,sans-serif';
       inf.textContent = o.g ? G.w + '×' + G.h + 'px → 横' + G.cols + '×縦' + G.rows + 'マス' : '旧形式 横1×縦' + G.rows + 'マス。「画像変更」で同じ画像を選び直すと48px分割になります';
       card.appendChild(inf);
     }
@@ -2943,12 +2943,12 @@ function renderGim() {
   const dl = sfxDlg.querySelector('#setSub .sc'), top = dl ? dl.scrollTop : 0;
   box.innerHTML = '';
   const mh = document.createElement('div');
-  mh.style.cssText = 'color:#8af;font:var(--fw-b) 14px system-ui,sans-serif';
+  mh.style.cssText = 'color:#8af;font:var(--fw-b) calc(14 * var(--u)) system-ui,sans-serif';
   mh.textContent = 'ギミック画像';
   box.appendChild(mh);
   const sec = t => {
     const g = document.createElement('div');
-    g.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+    g.style.cssText = 'display:flex;flex-direction:column;gap:calc(6 * var(--u))';
     const h = document.createElement('div');
     h.className = 'szl';
     h.textContent = t;
@@ -2973,7 +2973,7 @@ function renderGim() {
   if (gimMsg) {
     const em = document.createElement('div');
     em.textContent = gimMsg;
-    em.style.cssText = 'color:#f00;font:13px/1.4 system-ui,sans-serif';
+    em.style.cssText = 'color:#f00;font:calc(13 * var(--u))/1.4 system-ui,sans-serif';
     box.appendChild(em);
     gimMsg = '';
   }
@@ -4560,7 +4560,7 @@ function renderSnd() {
     if (k === 'menu')
       return;
     const g = document.createElement('div');
-    g.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+    g.style.cssText = 'display:flex;flex-direction:column;gap:calc(6 * var(--u))';
     const h = document.createElement('div');
     h.className = 'szl';
     h.textContent = t;
@@ -5331,10 +5331,10 @@ async function setOniImg(blob, name) {
 }
 function stepper(label, get, set, min, max, step, wide) {
   const w = document.createElement('div');
-  w.style.cssText = wide ? 'display:flex;gap:6px;align-items:center;justify-content:space-between;width:100%' : 'display:flex;gap:4px;align-items:center';
+  w.style.cssText = wide ? 'display:flex;gap:calc(6 * var(--u));align-items:center;justify-content:space-between;width:100%' : 'display:flex;gap:calc(4 * var(--u));align-items:center';
   const sp = document.createElement('span');
   sp.textContent = label;
-  sp.style.cssText = 'font:var(--fw-b) 13px system-ui,sans-serif;color:#8af;margin-right:2px';
+  sp.style.cssText = 'font:var(--fw-b) calc(13 * var(--u)) system-ui,sans-serif;color:#8af;margin-right:2px';
   const inp = document.createElement('input');
   inp.type = 'number';
   inp.inputMode = 'decimal';
@@ -5342,7 +5342,7 @@ function stepper(label, get, set, min, max, step, wide) {
   inp.max = max;
   inp.step = step;
   inp.className = 'szNum';
-  inp.style.width = '64px';
+  inp.style.width = 'calc(64 * var(--u))';
   inp.value = get();
   const apply = v => {
     if (!Number.isFinite(v))
@@ -5361,13 +5361,13 @@ function stepper(label, get, set, min, max, step, wide) {
     b.type = 'button';
     b.className = 'tl';
     b.textContent = t;
-    b.style.cssText = 'flex:none;width:40px;padding:0;font-size:20px';
+    b.style.cssText = 'flex:none;width:40px;padding:0;font-size:calc(20 * var(--u))';
     b.onclick = () => apply(get() + d * step);
     return b;
   };
   if (wide) {
     const g = document.createElement('div');
-    g.style.cssText = 'display:flex;gap:4px;align-items:center';
+    g.style.cssText = 'display:flex;gap:calc(4 * var(--u));align-items:center';
     g.append(mk('−', -1), inp, mk('＋', 1));
     w.append(sp, g);
   }
@@ -5586,7 +5586,7 @@ function attachReorder(row, h, box, done) {
       row.style.background = 'rgba(127,156,245,.25)';
       row.style.position = 'relative';
       row.style.zIndex = '2';
-      row.style.boxShadow = '0 4px 14px rgba(0,0,0,.6)';
+      row.style.boxShadow = '0 calc(4 * var(--u)) calc(14 * var(--u)) rgba(0,0,0,.6)';
       try {
         h.setPointerCapture(pid);
       }
@@ -5668,7 +5668,7 @@ function attachReorder(row, h, box, done) {
 }
 function sndRows(c) {
   const box = document.createElement('div');
-  box.style.cssText = 'display:flex;flex-direction:column;gap:6px;width:100%';
+  box.style.cssText = 'display:flex;flex-direction:column;gap:calc(6 * var(--u));width:100%';
   const tl = (t, on, fn, w) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -5682,14 +5682,14 @@ function sndRows(c) {
   c.list.forEach(u => {
     const r = document.createElement('div');
     r.dataset.sid = u.id;
-    r.style.cssText = 'display:flex;gap:6px;align-items:stretch';
+    r.style.cssText = 'display:flex;gap:calc(6 * var(--u));align-items:stretch';
     if (sndEditId === u.id) {
       const inp = document.createElement('input');
       inp.type = 'text';
       inp.maxLength = 30;
       inp.value = u.name;
       inp.autocomplete = 'off';
-      inp.style.cssText = 'flex:1 1 auto;min-width:0;height:44px;box-sizing:border-box;background:#000;color:#fff;border:2px solid #8af;font:var(--fw-b) 14px system-ui,sans-serif;padding:0 8px';
+      inp.style.cssText = 'flex:1 1 auto;min-width:0;height:calc(44 * var(--u));box-sizing:border-box;background:#000;color:#fff;border:2px solid #8af;font:var(--fw-b) calc(14 * var(--u)) system-ui,sans-serif;padding:0 calc(8 * var(--u))';
       const ok = () => {
         const n = inp.value.trim();
         if (n)
@@ -5723,7 +5723,7 @@ function sndRows(c) {
         return;
       c.pick(u);
     });
-    sel.style.cssText = 'flex:1 1 auto;min-width:0;text-align:left;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    sel.style.cssText = 'flex:1 1 auto;min-width:0;text-align:left;padding:0 calc(10 * var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
     const nm = tl('名前', false, () => {
       sndEditId = u.id;
       c.rerender();
@@ -5753,7 +5753,7 @@ function sndRows(c) {
   const er = c.err && c.err();
   if (er) {
     const d = document.createElement('div');
-    d.style.cssText = 'font:13px/1.5 system-ui,sans-serif;color:#f00';
+    d.style.cssText = 'font:calc(13 * var(--u))/1.5 system-ui,sans-serif;color:#f00';
     d.textContent = er;
     box.appendChild(d);
   }
@@ -5761,7 +5761,7 @@ function sndRows(c) {
 }
 function oniParams(wide) {
   const d = document.createElement('div');
-  d.style.cssText = wide ? 'display:flex;flex-direction:column;gap:8px;width:100%' : 'flex:1 0 100%;display:flex;flex-wrap:wrap;gap:10px';
+  d.style.cssText = wide ? 'display:flex;flex-direction:column;gap:calc(8 * var(--u));width:100%' : 'flex:1 0 100%;display:flex;flex-wrap:wrap;gap:calc(10 * var(--u))';
   const re = () => {
     renderEd();
     renderEdMenu();
@@ -5775,13 +5775,13 @@ function oniParams(wide) {
   };
   const row = () => {
     const r = document.createElement('div');
-    r.style.cssText = 'display:flex;gap:6px;' + (wide ? 'width:100%' : 'flex:1 0 100%');
+    r.style.cssText = 'display:flex;gap:calc(6 * var(--u));' + (wide ? 'width:100%' : 'flex:1 0 100%');
     return r;
   };
   const rowOf = (a, b) => {
     const r = document.createElement('div');
-    r.style.cssText = 'display:flex;gap:6px';
-    a.style.cssText = 'flex:1 1 auto;text-align:left;padding:0 12px';
+    r.style.cssText = 'display:flex;gap:calc(6 * var(--u))';
+    a.style.cssText = 'flex:1 1 auto;text-align:left;padding:0 calc(12 * var(--u))';
     b.style.cssText = 'flex:none;width:52px;padding:0';
     r.append(a, b);
     return r;
@@ -5863,7 +5863,7 @@ function oniParams(wide) {
       })) : b);
     }
     const sd = document.createElement('div');
-    sd.style.cssText = 'flex:1 0 100%;display:flex;flex-direction:column;gap:6px;width:100%';
+    sd.style.cssText = 'flex:1 0 100%;display:flex;flex-direction:column;gap:calc(6 * var(--u));width:100%';
     sd.appendChild(sndRows({ list: dmSnds, sel: () => dm.snd,
       pick: u => {
         dm.snd = dm.snd === u.id ? '' : u.id;
@@ -6765,7 +6765,7 @@ function renderMaps() {
   $('maps').classList.add('pl');
   if (!maps.length) {
     const d = document.createElement('div');
-    d.style.cssText = 'text-align:center;color:#8af;font:13px system-ui,sans-serif;padding:24px 8px;line-height:1.6';
+    d.style.cssText = 'text-align:center;color:#8af;font:calc(13 * var(--u)) system-ui,sans-serif;padding:calc(24 * var(--u)) calc(8 * var(--u));line-height:1.6';
     d.textContent = play ? 'マップがありません。ホームの「作成したマップ」から作ってください。' : 'マップがありません。「＋ 新しいマップ」で作れます。';
     L.appendChild(d);
   }

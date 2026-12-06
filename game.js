@@ -5656,14 +5656,14 @@ function drawStrikes(camX, camY, marks) {
       // 予告の跡（光る小さな板）：動きなし
       ctx.fillStyle = s.c;
       ctx.globalAlpha = .3;
-      ltPill(cx, fy, TILE * .56, TILE * .3);
+      ltPill(cx, fy, TILE * .6, TILE * .3);
       ctx.fill();
       ctx.globalAlpha = .85;
-      ltPill(cx, fy, TILE * .43, TILE * .21);
+      ltPill(cx, fy, TILE * .46, TILE * .22);
       ctx.fill();
       ctx.globalAlpha = .6;
       ctx.fillStyle = '#fff';
-      ltPill(cx, fy, TILE * .28, TILE * .1);
+      ltPill(cx, fy, TILE * .3, TILE * .11);
       ctx.fill();
     }
     else {
@@ -5716,11 +5716,20 @@ function drawStrikes(camX, camY, marks) {
       }
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎：1秒かけて段々大きくなる。根元は固定で、上側だけゆらゆら（線で描くので継ぎ目なし）
+      // 残る炎（幅0.8マス・高さ2.4マス）：1秒かけて段々大きくなる。根元は固定で、上の方だけゆらゆら
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150) * Math.min(1, (LT_FIRE - tf) / 500);
       const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
-      const fl = 1 + .07 * Math.sin(tf / 95 + s.seed * 3), sway = (.09 * Math.sin(tf / 150 + s.seed) + .05 * Math.sin(tf / 83 + s.seed * 2)) * TILE * 2;
-      const hw = TILE * .5, mid = -TILE * .5, bc = sp.body;
+      const fl = 1 + .05 * Math.sin(tf / 95 + s.seed * 3), sway = (.09 * Math.sin(tf / 150 + s.seed) + .05 * Math.sin(tf / 83 + s.seed * 2)) * TILE * 1.6;
+      const hw = TILE * .4, ym = -TILE * .45, topH = TILE * 2.4 * fl, bc = sp.body;
+      const flamePath = () => {
+        ctx.beginPath();
+        ctx.moveTo(-hw, ym);
+        ctx.bezierCurveTo(-hw, -topH * .5, -hw + sway * .2, -(topH - TILE * .7), -hw * .96 + sway * .85, -(topH - TILE * .5));
+        ctx.bezierCurveTo(-hw * .7 + sway, -topH, hw * .7 + sway, -topH, hw * .96 + sway * .85, -(topH - TILE * .5));
+        ctx.bezierCurveTo(hw + sway * .2, -(topH - TILE * .7), hw, -topH * .5, hw, ym);
+        ctx.ellipse(0, ym, hw, TILE * .45, 0, 0, Math.PI);
+        ctx.closePath();
+      };
       ctx.globalCompositeOperation = 'source-over';
       ctx.save();
       ctx.translate(cx, cy + TILE * .5 + TILE * .02);
@@ -5729,37 +5738,27 @@ function drawStrikes(camX, camY, marks) {
       for (const L of [[1, 1, .22], [.95, .97, .3], [.9, .94, .45], [.84, .9, .8]]) {
         ctx.save();
         ctx.scale(L[0], L[1]);
-        ctx.beginPath();
-        ctx.moveTo(-hw, mid);
-        ctx.bezierCurveTo(-hw + sway * .15, mid - TILE * .8 * fl, -hw * .5 + sway * .5, mid - TILE * 1.2 * fl, sway, -TILE * 2.17 * fl);
-        ctx.bezierCurveTo(hw * .5 + sway * .5, mid - TILE * 1.2 * fl, hw + sway * .15, mid - TILE * .8 * fl, hw, mid);
-        ctx.ellipse(0, mid, hw, TILE * .5, 0, 0, Math.PI);
-        ctx.closePath();
+        flamePath();
         ctx.globalAlpha = inten * L[2];
         ctx.fillStyle = 'rgb(' + bc[0] + ',' + bc[1] + ',' + bc[2] + ')';
         ctx.fill();
         ctx.restore();
       }
-      // 黄色っぽい輪と大きな白い芯（炎の形からはみ出さないよう切り抜く）
+      // 黄色っぽい輪と白い芯（白は炎の高さの約5割）：炎の形からはみ出さないよう切り抜く
       ctx.save();
       ctx.save();
       ctx.scale(.9, .94);
-      ctx.beginPath();
-      ctx.moveTo(-hw, mid);
-      ctx.bezierCurveTo(-hw + sway * .15, mid - TILE * .8 * fl, -hw * .5 + sway * .5, mid - TILE * 1.2 * fl, sway, -TILE * 2.17 * fl);
-      ctx.bezierCurveTo(hw * .5 + sway * .5, mid - TILE * 1.2 * fl, hw + sway * .15, mid - TILE * .8 * fl, hw, mid);
-      ctx.ellipse(0, mid, hw, TILE * .5, 0, 0, Math.PI);
-      ctx.closePath();
+      flamePath();
       ctx.restore();
       ctx.clip();
       ctx.globalAlpha = inten;
       ctx.fillStyle = sp.ring;
       ctx.beginPath();
-      ctx.ellipse(0, -TILE * .92, TILE * .44, TILE * .9, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -TILE * .8, TILE * .37, TILE * .76, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = 'rgb(255,252,240)';
       ctx.beginPath();
-      ctx.ellipse(0, -TILE * .86, TILE * .39, TILE * .78, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -TILE * .68, TILE * .32, TILE * .6, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       ctx.restore();

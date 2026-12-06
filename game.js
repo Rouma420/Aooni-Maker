@@ -763,10 +763,10 @@ function renderEd() {
   else if (colMode) {
     const ch = document.createElement('div');
     ch.style.cssText = 'display:none;flex:1 0 100%;color:#8af;font:calc(13 * var(--u))/1.4 system-ui,sans-serif';
-    ch.textContent = { sneak: '△（' + LN(cl) + '）：キャラの足元がこのマスより上なら画像が手前、下なら後ろに表示されます', player: '', oni: '青鬼の当たり判定：✕の場所は青鬼が通れません', start: '', ostart: '', goal: 'ゴール：プレイヤーがこのマスに入るとクリアになります', ice: '滑るマス：乗ると止まれるまで滑り続け、その間は操作できません', wp: 'ワープマス：同じ番号のタイルに乗ると、同じ番号の別のタイルへ移動します（3つ以上は番号順に巡回）。青鬼・石像もワープ。プレイ中は透明', dt: '死ぬタイル：プレイ中は透明。プレイヤーが乗ると死亡します（編集中は赤く表示）', vn: '消えるマス：プレイ中は透明。青鬼がこのマスに入ると消えます（編集中は紫で表示）', sw: 'スイッチ：通れないマス。隣から1秒押し続けると、同じ番号の牢屋がすべて開閉します', jl: '牢屋：閉じている間は、プレイヤーも青鬼も通れません' }[colMode];
+    ch.textContent = { sneak: '△（' + LN(cl) + '）：キャラの足元がこのマスより上なら画像が手前、下なら後ろに表示されます', player: '', oni: '青鬼の当たり判定：✕の場所は青鬼が通れません', start: '', ostart: '', goal: 'ゴール：プレイヤーがこのマスに入るとクリアになります', ice: '滑るマス：乗ると止まれるまで滑り続け、その間は操作できません', wp: 'ワープマス：同じ番号のタイルに乗ると、同じ番号の別のタイルへ移動します（3つ以上は番号順に巡回）。青鬼・石像もワープ。プレイ中は透明', dt: '死ぬマス：プレイ中は透明。プレイヤーが乗ると死亡します（編集中は赤く表示）', vn: '消えるマス：プレイ中は透明。青鬼がこのマスに入ると消えます（編集中は紫で表示）', sw: 'スイッチ：通れないマス。隣から1秒押し続けると、同じ番号の牢屋がすべて開閉します', jl: '牢屋：閉じている間は、プレイヤーも青鬼も通れません' }[colMode];
     const nm = document.createElement('div');
     nm.style.cssText = 'flex:1 0 100%;box-sizing:border-box;text-align:center;color:#8af;font:var(--fw-b) calc(34 * var(--u)) system-ui,sans-serif;margin-bottom:calc(18 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-    nm.textContent = { sneak: '前後を選ぶ', player: 'プレイヤーの当たり判定', oni: '青鬼の当たり判定', start: 'プレイヤーのスポーン位置', ostart: '青鬼のスポーン位置', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', dt: '死ぬタイル', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
+    nm.textContent = { sneak: '前後を選ぶ', player: 'プレイヤーの当たり判定', oni: '青鬼の当たり判定', start: 'プレイヤーのスポーン位置', ostart: '青鬼のスポーン位置', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', dt: '死ぬマス', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
     ed.appendChild(nm);
     if (colMode === 'sw')
       [['スイッチ', 'sw'], ['感圧板', 'pp']].forEach(([t, k]) => {
@@ -1062,7 +1062,6 @@ function renderEdMenuBody() {
     const ht = document.createElement('div');
     ht.className = 'dt';
     ht.textContent = 'メニュー';
-    ht.style.marginBottom = 'calc(4 * var(--u))';
     m.appendChild(ht);
     const tp = sec('');
     tp.style.gap = 'calc(20 * var(--u))';
@@ -1163,6 +1162,14 @@ function renderEdMenuBody() {
       renderEd();
       setEdMenu(false);
     }));
+    r.appendChild(btn('死ぬマスを編集', colMode === 'dt', () => {
+      colMode = 'dt';
+      ctool = GOAL;
+      sysMode = '';
+      msg2('');
+      renderEd();
+      setEdMenu(false);
+    }));
     const ps = col1('プレイヤーの設定');
     const pd = document.createElement('div');
     pd.style.cssText = 'display:flex;flex-direction:column;gap:calc(8 * var(--u));width:100%';
@@ -1185,16 +1192,6 @@ function renderEdMenuBody() {
       saveMap();
       renderEdMenu();
     }));
-    const db = col1('死ぬタイル');
-    db.appendChild(btn('死ぬタイルを編集', colMode === 'dt', () => {
-      colMode = 'dt';
-      ctool = GOAL;
-      sysMode = '';
-      msg2('');
-      renderEd();
-      setEdMenu(false);
-    }));
-    db.appendChild(note('プレイ中は透明です。プレイヤーがこのマスに入ると死亡します（編集中だけ赤く表示）。現在：' + dts.size + 'マス'));
     return;
   }
   if (edSub === 'game') {
@@ -1398,12 +1395,17 @@ function renderEdMenuBody() {
   r4.style.flexDirection = 'column';
   r4.style.alignItems = 'stretch';
   let wV = AW == null ? DEFSZ : AW, hV = AH == null ? DEFSZ : AH;
-  r4.appendChild(stepper('横', () => wV, v => {
+  const szLbl = 'font:var(--fw-b) calc(18 * var(--u)) system-ui,sans-serif;color:#8af';
+  const wS = stepper('横', () => wV, v => {
     wV = v;
-  }, 1, MAXSZ, 1, true));
-  r4.appendChild(stepper('縦', () => hV, v => {
+  }, 1, MAXSZ, 1, true);
+  wS.firstChild.style.cssText = szLbl;
+  r4.appendChild(wS);
+  const hS = stepper('縦', () => hV, v => {
     hV = v;
-  }, 1, MAXSZ, 1, true));
+  }, 1, MAXSZ, 1, true);
+  hS.firstChild.style.cssText = szLbl;
+  r4.appendChild(hS);
   r4.appendChild(btn('マップサイズを適用', true, () => setMapSize(wV, hV)));
   m.insertBefore(r4.parentNode, r2.parentNode);
 }
@@ -5561,7 +5563,7 @@ function updateDm() {
     s.t += STEP;
     if (!s.hit && s.t >= LT_WARN)
       s.hit = true;
-    if (s.t >= LT_WARN && s.t < LT_WARN + LT_HIT + (s.f ? LT_KILL : 0) && !cleared && boxHit({ l: s.tx * TILE, r: (s.tx + 1) * TILE, t: s.ty * TILE, b: (s.ty + 1) * TILE }, pb))
+    if (s.t >= LT_WARN && s.t < LT_WARN + LT_HIT + (s.f ? LT_KILL : 0) && !cleared && player.x === s.tx * TILE + HALF && player.y === s.ty * TILE + HALF)
       caught = true;
     if (!s.played && s.t >= LT_WARN) {
       s.played = true;

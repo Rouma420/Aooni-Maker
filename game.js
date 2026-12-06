@@ -5646,8 +5646,42 @@ function ltSprites(c) {
   sg.addColorStop(1, ltRgba2(sb, 0));
   sx2.fillStyle = sg;
   sx2.fillRect(0, 0, 64, 64);
+  // 炎：白→黄→オレンジとなめらかに変わる色を、上ほど透明にして1枚の絵にする（最初に1回だけ作る）
+  const FW = Math.ceil(TILE * .9), FH = Math.ceil(TILE * 2.45), fcv = document.createElement('canvas');
+  fcv.width = FW;
+  fcv.height = FH;
+  const fx = fcv.getContext('2d'), fhh = TILE * 2.4, fym = -TILE * .5, fhw = TILE * .4, yel = ltMix(c, 255, .4), ora = ltRgb(c);
+  fx.translate(FW / 2, FH - TILE * .02);
+  fx.beginPath();
+  fx.moveTo(-fhw, fym);
+  fx.bezierCurveTo(-fhw, fym - TILE * .9, -fhw * .45, fym - TILE * 1.35, 0, -fhh);
+  fx.bezierCurveTo(fhw * .45, fym - TILE * 1.35, fhw, fym - TILE * .9, fhw, fym);
+  fx.ellipse(0, fym, fhw, TILE * .5, 0, 0, Math.PI);
+  fx.closePath();
+  fx.save();
+  fx.clip();
+  fx.save();
+  fx.translate(0, -TILE * .65);
+  fx.scale(1, 2);
+  const rg = fx.createRadialGradient(0, 0, 0, 0, 0, TILE * .44);
+  rg.addColorStop(0, 'rgb(255,255,255)');
+  rg.addColorStop(.5, 'rgb(255,255,255)');
+  rg.addColorStop(.78, ltRgba2(yel, 1));
+  rg.addColorStop(1, ltRgba2(ora, 1));
+  fx.fillStyle = rg;
+  fx.fillRect(-TILE, -TILE, TILE * 2, TILE * 2);
+  fx.restore();
+  fx.restore();
+  fx.setTransform(1, 0, 0, 1, 0, 0);
+  fx.globalCompositeOperation = 'destination-in';
+  const fa = fx.createLinearGradient(0, FH, 0, FH - fhh);
+  fa.addColorStop(0, 'rgba(0,0,0,1)');
+  fa.addColorStop(.45, 'rgba(0,0,0,.92)');
+  fa.addColorStop(1, 'rgba(0,0,0,0)');
+  fx.fillStyle = fa;
+  fx.fillRect(0, 0, FW, FH);
   const lt = ltMix(c, 255, .78);
-  return ltCache[key] = { pc, sm: sc, ring: ltRgba2(ltMix(c, 255, .4), 1), body: ltRgb(c), lite: 'rgb(' + lt[0] + ',' + lt[1] + ',' + lt[2] + ')' };
+  return ltCache[key] = { pc, fl: fcv, FW, FH, sm: sc, ring: ltRgba2(ltMix(c, 255, .4), 1), body: ltRgb(c), lite: 'rgb(' + lt[0] + ',' + lt[1] + ',' + lt[2] + ')' };
 }
 function drawStrikes(camX, camY, marks) {
   if (!strikes.length)
@@ -5733,54 +5767,15 @@ function drawStrikes(camX, camY, marks) {
       }
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎（幅0.8マス・高さ2.4マス）：先がとがった形。上ほど透明になり、色も オレンジ→黄色→白 となめらかに変わる
+      // 残る炎（幅0.8マス・高さ2.4マス）：1秒かけて大きくなる。炎の絵は色ごとに1回だけ作って貼る
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150) * Math.min(1, (LT_FIRE - tf) / 500);
       const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
-      const hw = TILE * .4, fh = TILE * 2.4, ym = -TILE * .5, bc = sp.body, yc = ltMix(s.c, 255, .4);
-      const flame = (kx, ky) => {
-        ctx.save();
-        ctx.scale(kx, ky);
-        ctx.beginPath();
-        ctx.moveTo(-hw, ym);
-        ctx.bezierCurveTo(-hw, ym - TILE * .9, -hw * .45, ym - TILE * 1.35, 0, -fh);
-        ctx.bezierCurveTo(hw * .45, ym - TILE * 1.35, hw, ym - TILE * .9, hw, ym);
-        ctx.ellipse(0, ym, hw, TILE * .5, 0, 0, Math.PI);
-        ctx.closePath();
-        ctx.restore();
-      };
-      const vg = (col, top) => {
-        const gr = ctx.createLinearGradient(0, 0, 0, -fh * top), cs = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',';
-        gr.addColorStop(0, cs + '1)');
-        gr.addColorStop(.45, cs + '.9)');
-        gr.addColorStop(1, cs + '0)');
-        return gr;
-      };
       ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = inten;
       ctx.save();
       ctx.translate(cx, cy + TILE * .5 + TILE * .02);
       ctx.scale(gk, gk);
-      ctx.globalAlpha = inten;
-      ctx.fillStyle = vg(bc, 1);
-      flame(1, 1);
-      ctx.fill();
-      ctx.fillStyle = vg(yc, .82);
-      for (let k = 0; k < 4; k++) {
-        ctx.globalAlpha = inten * .45;
-        flame(.9 - .1 * k / 3, .84 - .06 * k / 3);
-        ctx.fill();
-      }
-      // 白い芯（炎の高さの5割）：ふちはまわりの色にとけ込む
-      ctx.globalAlpha = inten;
-      ctx.save();
-      ctx.translate(0, -TILE * .65);
-      ctx.scale(1, 2);
-      const wg = ctx.createRadialGradient(0, 0, 0, 0, 0, TILE * .3);
-      wg.addColorStop(0, 'rgba(255,255,255,1)');
-      wg.addColorStop(.7, 'rgba(255,255,255,1)');
-      wg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = wg;
-      ctx.fillRect(-TILE * .3, -TILE * .3, TILE * .6, TILE * .6);
-      ctx.restore();
+      ctx.drawImage(sp.fl, -sp.FW / 2, -(sp.FH - TILE * .02));
       ctx.restore();
     }
   }
@@ -7057,6 +7052,7 @@ function renderMaps() {
   const play = mKind === 'play';
   $('maps').querySelector('.tt').textContent = play ? 'プレイするマップ' : '作成したマップ';
   $('mNew').style.display = play ? 'none' : '';
+  $('mImport').style.display = play ? 'none' : '';
   $('maps').classList.add('pl');
   if (!maps.length) {
     const d = document.createElement('div');
@@ -7402,6 +7398,127 @@ $('mList').addEventListener('change', e => {
   saveMeta();
   updHomeName();
 });
+// 書き出したステージ（.json）を読み込んで、新しいマップとして追加する
+async function importStage(file) {
+  const msg = $('mMsg');
+  msg.textContent = 'ステージを読み込み中…';
+  await new Promise(r => setTimeout(r, 30));
+  try {
+    const p = JSON.parse(await file.text());
+    if (!p || p.app !== 'aooni_maker_stage' || !p.map || typeof p.map !== 'object')
+      throw new Error('ステージのファイルではありません');
+    await saveMap();
+    // マップ画像：番号がかぶらないよう付け替える
+    const idMap = {};
+    let nid = mapImgs.reduce((a, m) => Math.max(a, m.id), 0);
+    for (const it of (p.mapImgs || [])) {
+      if (!it || !it.data)
+        continue;
+      try {
+        const blob = dataUrlToBlob(it.data), img = await loadImageFromBlob(blob);
+        nid++;
+        mapImgs.push(mapEntry(nid, img, blob));
+        idMap[it.id] = nid;
+      }
+      catch (e) {
+      }
+    }
+    const doc = p.map;
+    if (Array.isArray(doc.lay))
+      doc.lay.forEach(Ly => Array.isArray(Ly) && Ly.forEach(c => {
+        if (Array.isArray(c) && idMap[c[2]] != null)
+          c[2] = idMap[c[2]];
+      }));
+    // スキン・青鬼・弾幕：同じものが無ければ追加（今使っているものは変えない）
+    let addedSkin = false;
+    for (const s of (p.skins || [])) {
+      if (!s || !s.data || skins.some(q => sid(q) === s.id))
+        continue;
+      try {
+        const blob = dataUrlToBlob(s.data), img = await loadImageFromBlob(blob), cat = (s.cat === 'oni' || s.cat === 'bullet') ? s.cat : 'skin';
+        skins.push({ id: s.id || newSid(), img, blob, name: s.name || '名前なし', cat, scale: s.scale || 1, hb: s.hb || 0, fav: 0, sheet: cat === 'bullet' ? null : (cat === 'oni' ? sheetOK(img) : analyze(img)) });
+        addedSkin = true;
+      }
+      catch (e) {
+      }
+    }
+    if (addedSkin) {
+      await saveState();
+      renderList();
+    }
+    // サウンド：同じものが無ければ追加（選択中のものは変えない）
+    let addedSnd = false;
+    for (const [k] of SND_CATS) {
+      const o = (p.snds || {})[k];
+      if (o && o.data && !sndLib[k].list.some(u => u.id === o.id)) {
+        sndLib[k].list.push({ id: String(o.id), name: o.name || '名前なし', blob: dataUrlToBlob(o.data) });
+        addedSnd = true;
+      }
+    }
+    if (addedSnd)
+      saveSnd();
+    let addedDm = false;
+    for (const u of (p.dmSnds || [])) {
+      if (!u || !u.data || dmSnds.some(q => q.id === u.id))
+        continue;
+      try {
+        const blob = dataUrlToBlob(u.data), buf = await audioCtx().decodeAudioData(await blob.arrayBuffer());
+        dmSnds.push({ id: u.id, name: u.name || '名前なし', blob, buf });
+        addedDm = true;
+      }
+      catch (e) {
+      }
+    }
+    if (addedDm)
+      saveDmSnds();
+    // ギミック画像（全マップ共通）：まだ何も設定していない時だけ取り込む
+    const gm = p.gim;
+    if (gm && !swImg && !stImg && !ppImg && !jlist.some(o => o)) {
+      if (gm.ji)
+        setJimgs(gm.ji);
+      if (gm.si)
+        setSimg(gm.si);
+      if (gm.sti)
+        setStimg(gm.sti);
+      if (gm.pi)
+        setPpimg(gm.pi);
+      gimSave();
+    }
+    // 新しいマップとして追加
+    const id = maps.reduce((a, x) => Math.max(a, x.id), 0) + 1, base = String(p.name || 'ステージ').slice(0, 20);
+    let name = base, n = 2;
+    while (maps.some(x => x.name === name))
+      name = base.slice(0, 16) + '(' + n++ + ')';
+    maps.push({ id, name, w: doc.w || DEFSZ, h: doc.h || DEFSZ });
+    await dbPut('map:' + id, doc);
+    await saveMap();
+    await saveMeta();
+    msg.textContent = 'ステージを読み込みました（' + name + '）';
+  }
+  catch (err) {
+    console.warn(err);
+    msg.textContent = 'ステージを読み込めませんでした（' + (err && err.message ? err.message : '不明なエラー') + '）';
+  }
+}
+$('mImport').onclick = () => {
+  if (!mBusy)
+    $('mFile').click();
+};
+$('mFile').onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f || mBusy)
+    return;
+  mBusy = true;
+  try {
+    await importStage(f);
+  }
+  finally {
+    mBusy = false;
+  }
+  renderMaps();
+  $('mList').scrollTop = 1e6;
+};
 $('mNew').onclick = async () => {
   if (mBusy)
     return;

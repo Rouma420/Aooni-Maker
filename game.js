@@ -766,7 +766,7 @@ function renderEd() {
     ch.textContent = { sneak: '△（' + LN(cl) + '）：キャラの足元がこのマスより上なら画像が手前、下なら後ろに表示されます', player: '', oni: '青鬼の当たり判定：✕の場所は青鬼が通れません', start: '', ostart: '', goal: 'ゴール：プレイヤーがこのマスに入るとクリアになります', ice: '滑るマス：乗ると止まれるまで滑り続け、その間は操作できません', wp: 'ワープマス：同じ番号のタイルに乗ると、同じ番号の別のタイルへ移動します（3つ以上は番号順に巡回）。青鬼・石像もワープ。プレイ中は透明', dt: '死ぬタイル：プレイ中は透明。プレイヤーが乗ると死亡します（編集中は赤く表示）', vn: '消えるマス：プレイ中は透明。青鬼がこのマスに入ると消えます（編集中は紫で表示）', sw: 'スイッチ：通れないマス。隣から1秒押し続けると、同じ番号の牢屋がすべて開閉します', jl: '牢屋：閉じている間は、プレイヤーも青鬼も通れません' }[colMode];
     const nm = document.createElement('div');
     nm.style.cssText = 'flex:1 0 100%;box-sizing:border-box;text-align:center;color:#8af;font:var(--fw-b) calc(34 * var(--u)) system-ui,sans-serif;margin-bottom:calc(18 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-    nm.textContent = { sneak: 'キャラの前後（' + LN(cl) + '）', player: 'プレイヤーの当たり判定', oni: '青鬼の当たり判定', start: 'プレイヤーの登場マス', ostart: '青鬼の登場マス', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', dt: '死ぬタイル', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
+    nm.textContent = { sneak: '前後を選ぶ', player: 'プレイヤーの当たり判定', oni: '青鬼の当たり判定', start: 'プレイヤーの登場マス', ostart: '青鬼の登場マス', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', dt: '死ぬタイル', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
     ed.appendChild(nm);
     if (colMode === 'sw')
       [['スイッチ', 'sw'], ['感圧板', 'pp']].forEach(([t, k]) => {
@@ -854,7 +854,6 @@ function renderEd() {
         msg2('');
         renderEd();
       });
-      tb.style.color = '#00f';
       tb.style.fontSize = 'calc(24 * var(--u))';
       tb.style.height = 'calc(64 * var(--u))';
       rowBot.push(tb);
@@ -2966,15 +2965,6 @@ function gimCard(host, o, name, put) {
   }
   card.appendChild(r1);
   card.appendChild(r2);
-  if (o) {
-    const G = jgrid(o);
-    if (G.ok) {
-      const inf = document.createElement('div');
-      inf.style.cssText = 'color:#8af;font:calc(12 * var(--u))/1.4 system-ui,sans-serif';
-      inf.textContent = o.g ? G.w + '×' + G.h + 'px → 横' + G.cols + '×縦' + G.rows + 'マス' : '旧形式 横1×縦' + G.rows + 'マス。「画像変更」で同じ画像を選び直すと48px分割になります';
-      card.appendChild(inf);
-    }
-  }
   host.appendChild(card);
 }
 function renderGim() {
@@ -2983,10 +2973,6 @@ function renderGim() {
     return;
   const dl = sfxDlg.querySelector('#setSub .sc'), top = dl ? dl.scrollTop : 0;
   box.innerHTML = '';
-  const mh = document.createElement('div');
-  mh.style.cssText = 'color:#8af;font:var(--fw-b) calc(14 * var(--u)) system-ui,sans-serif';
-  mh.textContent = 'ギミック画像';
-  box.appendChild(mh);
   const sec = t => {
     const g = document.createElement('div');
     g.style.cssText = 'display:flex;flex-direction:column;gap:calc(6 * var(--u))';
@@ -3192,7 +3178,7 @@ function drawSwJl(r, edit, pass) {
     ctx.fillText(txt, cx, cy);
   };
   const ov = (px, py, col) => {
-    ctx.globalAlpha = .5;
+    ctx.globalAlpha = .2;
     ctx.fillStyle = col;
     ctx.fillRect(px, py, T, T);
     ctx.globalAlpha = 1;
@@ -3213,7 +3199,7 @@ function drawSwJl(r, edit, pass) {
   if (edit && dts.size)
     eachIn(dts, r, (x, y) => {
       const px = x * T, py = y * T;
-      ctx.fillStyle = 'rgba(220,0,0,.45)';
+      ctx.fillStyle = 'rgba(220,0,0,.2)';
       ctx.fillRect(px, py, T, T);
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#f33';
@@ -3433,7 +3419,7 @@ function drawEditor() {
     const ovr = (M, col) => {
       M.forEach((v, k) => {
         const px = kx(k) * T, py = ky(k) * T;
-        ctx.globalAlpha = .5;
+        ctx.globalAlpha = .2;
         ctx.fillStyle = col;
         ctx.fillRect(px, py, T, T);
         ctx.globalAlpha = 1;
@@ -3462,13 +3448,13 @@ function drawEditor() {
       ctx.strokeRect(x * T + 1.5, y * T + 1.5, T - 3, T - 3);
     };
     if (sV)
-      eachIn(tri[cl - 1], r, (x, y) => ovc(x, y, '#00f', .5));
+      eachIn(tri[cl - 1], r, (x, y) => ovc(x, y, '#00f', .2));
     if (colMode === 'jz')
-      eachIn(jz, r, (x, y) => ovc(x, y, '#00f', .5));
+      eachIn(jz, r, (x, y) => ovc(x, y, '#00f', .2));
     if (pV)
-      eachIn(pcol, r, (x, y) => ovc(x, y, '#f00', colMode === 'player' ? .5 : .3));
+      eachIn(pcol, r, (x, y) => ovc(x, y, '#f00', colMode === 'player' ? .2 : .2));
     if (oV)
-      eachIn(ocol, r, (x, y) => ovc(x, y, '#f00', colMode === 'oni' ? .5 : .3));
+      eachIn(ocol, r, (x, y) => ovc(x, y, '#f00', colMode === 'oni' ? .2 : .2));
     if (z >= .4 && ok) {
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
@@ -3499,7 +3485,7 @@ function drawEditor() {
         for (let y = r.y0; y <= r.y1; y++)
           for (let x = r.x0; x <= r.x1; x++)
             if (!E.has(ckey(x, y)))
-              ovc(x, y, sn ? '#f00' : '#00f', .5);
+              ovc(x, y, sn ? '#f00' : '#00f', .2);
         ctx.beginPath();
         for (let y = r.y0; y <= r.y1; y++)
           for (let x = r.x0; x <= r.x1; x++) {
@@ -3533,9 +3519,9 @@ function drawEditor() {
       if (colMode === 'jz') {
         eachIn(jls, r, (x, y, key) => {
           if (!jz.has(key))
-            ovc(x, y, '#f00', .5);
+            ovc(x, y, '#f00', .2);
         });
-        eachIn(jz, r, (x, y) => ovc(x, y, '#00f', .5));
+        eachIn(jz, r, (x, y) => ovc(x, y, '#00f', .2));
         ctx.beginPath();
         eachIn(jls, r, (x, y, key) => {
           if (!jz.has(key))
@@ -3557,7 +3543,7 @@ function drawEditor() {
     const T = TILE, h = T / 2, d0 = T * .3;
     if (colMode === 'pat')
       eachIn(ocol, r, (x, y) => {
-        ctx.fillStyle = 'rgba(0,0,0,.45)';
+        ctx.fillStyle = 'rgba(0,0,0,.2)';
         ctx.fillRect(x * T, y * T, T, T);
       });
     ctx.lineJoin = 'round';

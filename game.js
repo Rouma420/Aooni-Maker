@@ -5731,60 +5731,44 @@ function drawStrikes(camX, camY, marks) {
       const p = (s.t - LT_WARN) / LT_FLASH;
       if (p < 1) {
         const ease = 1 - Math.pow(1 - Math.min(1, p / .5), 3), top = camY - TILE;
-        // 落ちてくる雷：何度も折れ曲がりながら一気に落ちる（ほぼ白、ふちだけ選んだ色）
-        const head = top + (fy - top) * Math.min(1, p / .18), colA = Math.max(0, 1 - p * 1.6);
-        if (colA > 0) {
-          const seg = TILE * .75, fr = Math.floor(s.t / 1000), pts = [];
-          for (let y = top, i = 0; y < head; y += seg, i++)
-            pts.push([cx + (y + seg >= fy ? 0 : (ltRnd(s.seed + fr, i) - .5) * TILE * .8), y]);
-          pts.push([cx, head]);
-          const bolt = (pp, w, col, al) => {
-            ctx.beginPath();
-            pp.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
-            ctx.lineWidth = w;
-            ctx.strokeStyle = col;
-            ctx.globalAlpha = al;
-            ctx.stroke();
-          };
-          ctx.lineJoin = 'miter';
-          ctx.lineCap = 'round';
-          bolt(pts, TILE * .75, s.c, colA * .45);
-          bolt(pts, TILE * .5, sp.lite, colA * .8);
-          bolt(pts, TILE * .24, '#fff', colA);
-          if (pts.length > 4) {
-            const k = 2 + Math.floor(ltRnd(s.seed + fr, 50) * (pts.length - 4)), br = [pts[k]];
-            for (let j = 1; j <= 3; j++)
-              br.push([pts[k][0] + (ltRnd(s.seed + fr, 60 + j) < .5 ? -1 : 1) * TILE * .35 * j + (ltRnd(s.seed + fr, 70 + j) - .5) * TILE * .3, pts[k][1] + TILE * .45 * j]);
-            bolt(br, TILE * .36, sp.lite, colA * .6);
-            bolt(br, TILE * .14, '#fff', colA * .9);
+        // 落ちてくる雷：やわらかい光の柱（折れ曲がらない）。ゆらゆら波打ち、根元から先に細く消えていく
+        const head = top + (fy - top) * Math.min(1, p / .18), tail = top + (fy - top) * Math.min(1, Math.max(0, (p - .3) / .6));
+        if (head > tail + 1) {
+          const bw = TILE * (1 - .5 * p), n = Math.max(1, Math.ceil((head - tail) / (TILE * .4))), bA = Math.max(0, 1 - Math.max(0, p - .5) * 2);
+          for (let l = 0; l < 2; l++) {
+            ctx.globalAlpha = bA * (l ? .5 : .9);
+            for (let i = 0; i < n; i++) {
+              const y0 = tail + (head - tail) * i / n, y1 = tail + (head - tail) * (i + 1) / n;
+              const wob = Math.sin(y0 / (TILE * .9) + s.t / 90 + l * 2.2 + s.seed) * TILE * .07;
+              const sy = (y0 - top) / (fy - top) * 128, sh = Math.max(1, (y1 - y0) / (fy - top) * 128);
+              ctx.drawImage(sp.bm, 0, sy, 32, Math.min(sh, 128 - sy), cx - bw * (l ? .8 : 1) / 2 + wob, y0, bw * (l ? .8 : 1), y1 - y0 + 1);
+            }
           }
         }
-        // 着弾後も残る、やわらかい光の柱（だんだん細く薄く）
-        const bwid = TILE * (1.0 - .55 * p);
-        ctx.globalAlpha = Math.max(0, 1 - p * 1.1) * .8;
-        ctx.drawImage(sp.bm, cx - bwid / 2, top, bwid, fy - top);
         // 着弾の白い閃光
         const fw2 = TILE * (1.4 + 1.2 * ease);
         ctx.globalAlpha = Math.max(0, 1 - p * 2.6);
         ctx.drawImage(sp.pc, cx - fw2 / 2, fy - fw2 * .4, fw2, fw2 * .8);
-        // 落ちた場所の上側に飛びかう、細くギザギザした電気のすじ（約0.07秒ごとに形が変わる）
+        // 着弾点から放射状に弾ける、細くギザギザした電気のすじ（約0.07秒ごとに形が変わる）
         const fr2 = Math.floor(s.t / 70), fa = Math.max(0, 1 - p);
-        ctx.globalAlpha = fa * .22;
+        ctx.globalAlpha = fa * .2;
         for (let q = 0; q < 5; q++) {
-          const hx = cx + (ltRnd(s.seed, q + 120) - .5) * TILE * 3.2 * ease, hy = fy - TILE * (.9 + ltRnd(s.seed, q + 130) * 1.8) * ease, hr = TILE * (1 + ltRnd(s.seed, q + 140)) * ease;
-          ctx.drawImage(sp.pc, hx - hr, hy - hr * .7, hr * 2, hr * 1.4);
+          const hx = cx + (ltRnd(s.seed, q + 120) - .5) * TILE * 2.4 * ease, hy = fy - TILE * (.3 + ltRnd(s.seed, q + 130) * 1.4) * ease, hr = TILE * (.8 + ltRnd(s.seed, q + 140) * .8) * ease;
+          ctx.drawImage(sp.pc, hx - hr, hy - hr * .8, hr * 2, hr * 1.6);
         }
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         for (let ps = 0; ps < 2; ps++) {
           ctx.beginPath();
-          for (let q = 0; q < 22; q++) {
-            const dir = q % 2 ? 1 : -1, len = TILE * (.7 + ltRnd(s.seed + fr2, q + 30) * 1.7) * ease;
-            let x2 = cx + (ltRnd(s.seed + fr2, q + 10) - .5) * TILE * .8, y2 = fy - TILE * (.3 + ltRnd(s.seed + fr2, q + 60) * 2.9) * ease;
+          for (let q = 0; q < 26; q++) {
+            const ang = -Math.PI * (.03 + .94 * ltRnd(s.seed + fr2, q)), len = TILE * (.7 + ltRnd(s.seed + fr2, q + 30) * 1.9) * ease;
+            const ux = Math.cos(ang), uy = Math.sin(ang);
+            let x2 = cx + (ltRnd(s.seed + fr2, q + 10) - .5) * TILE * .3, y2 = fy;
             ctx.moveTo(x2, y2);
             for (let j = 1; j <= 5; j++) {
-              x2 += dir * len / 5 * (.5 + ltRnd(s.seed + fr2, q * 9 + j));
-              y2 += (ltRnd(s.seed + fr2, q * 9 + j + 90) - .5) * TILE * .5;
+              const jt = (ltRnd(s.seed + fr2, q * 9 + j) - .5) * TILE * .3;
+              x2 += ux * len / 5 - uy * jt;
+              y2 += uy * len / 5 + ux * jt;
               ctx.lineTo(x2, y2);
             }
           }
@@ -5802,11 +5786,11 @@ function drawStrikes(camX, camY, marks) {
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        for (let q = 0; q < 16; q++) {
-          const a = ltRnd(s.seed, q + 70) * Math.PI * 2, l = TILE * (.15 + ltRnd(s.seed, q + 100) * .2);
-          const sx = cx + (ltRnd(s.seed, q + 90) - .5) * TILE * 5 * ease, sy = fy - ltRnd(s.seed, q + 110) * TILE * 3 * ease;
+        for (let q = 0; q < 18; q++) {
+          const a = -Math.PI * (-.05 + 1.1 * ltRnd(s.seed, q + 70)), r0 = TILE * (.8 + ltRnd(s.seed, q + 90) * 1.8) * ease, l = TILE * (.15 + ltRnd(s.seed, q + 100) * .2);
+          const sx = cx + Math.cos(a) * r0, sy = fy + Math.sin(a) * r0;
           ctx.moveTo(sx, sy);
-          ctx.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l * .7);
+          ctx.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l);
         }
         ctx.stroke();
       }

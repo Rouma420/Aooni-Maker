@@ -5679,24 +5679,32 @@ function drawStrikes(camX, camY, marks) {
       const p = (s.t - LT_WARN) / LT_FLASH;
       if (p < 1) {
         const ease = 1 - Math.pow(1 - Math.min(1, p / .5), 3), top = camY - TILE;
-        // 落ちてくる炎の柱：2本の筋がねじれながら一気に落ちる
+        // 落ちてくる雷：何度も折れ曲がりながら一気に落ちる（ほぼ白、ふちだけ選んだ色）
         const head = top + (fy - top) * Math.min(1, p / .18), colA = Math.max(0, 1 - p * 1.6);
         if (colA > 0) {
-          for (let y = top; y < head; y += TILE * .3) {
-            const tw = y / (TILE * .55) + s.t / 45, tp = Math.min(1, (y - top) / Math.max(1, head - top));
-            for (let st = 0; st < 2; st++) {
-              const xx = cx + Math.sin(tw + st * Math.PI) * TILE * .15, rr = TILE * (.2 + .1 * tp);
-              ctx.globalAlpha = colA * (.6 + .4 * tp);
-              ctx.fillStyle = sp.lite;
-              ctx.beginPath();
-              ctx.arc(xx, y, rr, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.globalAlpha = colA * (.5 + .5 * tp);
-              ctx.fillStyle = '#fff';
-              ctx.beginPath();
-              ctx.arc(xx, y, rr * .62, 0, Math.PI * 2);
-              ctx.fill();
-            }
+          const seg = TILE * .75, fr = Math.floor(s.t / 60), pts = [];
+          for (let y = top, i = 0; y < head; y += seg, i++)
+            pts.push([cx + (y + seg >= fy ? 0 : (ltRnd(s.seed + fr, i) - .5) * TILE * .8), y]);
+          pts.push([cx, head]);
+          const bolt = (pp, w, col, al) => {
+            ctx.beginPath();
+            pp.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
+            ctx.lineWidth = w;
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = al;
+            ctx.stroke();
+          };
+          ctx.lineJoin = 'miter';
+          ctx.lineCap = 'round';
+          bolt(pts, 9, s.c, colA * .45);
+          bolt(pts, 6, sp.lite, colA * .8);
+          bolt(pts, 2.5, '#fff', colA);
+          if (pts.length > 4) {
+            const k = 2 + Math.floor(ltRnd(s.seed + fr, 50) * (pts.length - 4)), br = [pts[k]];
+            for (let j = 1; j <= 3; j++)
+              br.push([pts[k][0] + (ltRnd(s.seed + fr, 60 + j) < .5 ? -1 : 1) * TILE * .35 * j + (ltRnd(s.seed + fr, 70 + j) - .5) * TILE * .3, pts[k][1] + TILE * .45 * j]);
+            bolt(br, 4, sp.lite, colA * .6);
+            bolt(br, 1.6, '#fff', colA * .9);
           }
         }
         // 着弾の白い爆煙
@@ -5728,7 +5736,7 @@ function drawStrikes(camX, camY, marks) {
       // 残る炎（幅0.8マス・高さ2.4マス）：下は動かない白い芯、上は煙のように薄れながら上っていく
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150) * Math.min(1, (LT_FIRE - tf) / 500);
       const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
-      const hw = TILE * .4, capH = TILE * 1.4, bc = sp.body;
+      const hw = TILE * .4, capH = TILE * 1.75, bc = sp.body;
       const capsule = (w, h, y0) => {
         ctx.beginPath();
         ctx.moveTo(-w, -y0 - w);
@@ -5742,10 +5750,10 @@ function drawStrikes(camX, camY, marks) {
       ctx.translate(cx, cy + TILE * .5 + TILE * .02);
       ctx.scale(gk, gk);
       // 上の煙：オレンジの塊が上っていきながら大きく・薄くなって消えるのをくり返す
-      for (let i = 0; i < 7; i++) {
-        const ph = ((tf / 900 + i / 7) % 1), rr = TILE * (.3 + .16 * ph);
-        const px = Math.sin(i * 2.1 + s.seed) * TILE * .08 * ph, py = -(capH - TILE * .15) - ph * TILE * 1.0;
-        ctx.globalAlpha = inten * Math.pow(1 - ph, 1.3) * .85;
+      for (let i = 0; i < 10; i++) {
+        const ph = ((tf / 900 + i / 10) % 1), rr = TILE * (.3 + .16 * ph);
+        const px = Math.sin(i * 2.1 + s.seed) * TILE * .08 * ph, py = -(capH - TILE * .2) - ph * TILE * .85;
+        ctx.globalAlpha = inten * Math.pow(1 - ph, 1.3) * .8;
         ctx.drawImage(sp.sm, px - rr, py - rr, rr * 2, rr * 2);
       }
       // 下のカプセル：オレンジの縁、黄色の輪、白い芯（動かない）
@@ -5754,10 +5762,10 @@ function drawStrikes(camX, camY, marks) {
       capsule(hw, capH, 0);
       ctx.fill();
       ctx.fillStyle = sp.ring;
-      capsule(hw * .92, capH * .94, TILE * .03);
+      capsule(hw * .93, capH * .96, TILE * .03);
       ctx.fill();
       ctx.fillStyle = 'rgb(255,252,240)';
-      capsule(hw * .82, TILE * 1.2, TILE * .06);
+      capsule(hw * .84, TILE * 1.5, TILE * .05);
       ctx.fill();
       ctx.restore();
     }

@@ -5626,33 +5626,6 @@ function ltSprites(c) {
     cv.height = Math.ceil(h);
     return cv;
   };
-  // 炎（幅1マス・高さ2.2マス）：全体が同じ白っぽい色で、外側だけ選んだ色の半透明
-  const W = Math.ceil(TILE * 1.1), H = Math.ceil(TILE * 2.25), fc = mk(W, H), fx = fc.getContext('2d');
-  const fcx = W / 2, fb = H - TILE * .03;
-  const shape = () => {
-    const hw = TILE * .5, mid = fb - TILE * .5, tipY = fb - TILE * 2.17;
-    fx.beginPath();
-    fx.moveTo(fcx - hw, mid);
-    fx.bezierCurveTo(fcx - hw, mid - TILE * .8, fcx - hw * .5, mid - TILE * 1.2, fcx, tipY);
-    fx.bezierCurveTo(fcx + hw * .5, mid - TILE * 1.2, fcx + hw, mid - TILE * .8, fcx + hw, mid);
-    fx.ellipse(fcx, mid, hw, TILE * .5, 0, 0, Math.PI);
-    fx.closePath();
-  };
-  shape();
-  fx.fillStyle = ltRgba(c, .5);
-  fx.fill();
-  fx.save();
-  fx.translate(fcx, fb);
-  fx.scale(.82, .95);
-  fx.translate(-fcx, -fb);
-  shape();
-  fx.fillStyle = 'rgba(255,252,240,1)';
-  fx.fill();
-  fx.restore();
-  // 下1.1マス（動かさない）と上側（ゆらす）に分ける
-  const lh = Math.ceil(TILE * 1.1), uh = H - lh, lc = mk(W, lh), uc = mk(W, uh + 2);
-  lc.getContext('2d').drawImage(fc, 0, uh, W, lh, 0, 0, W, lh);
-  uc.getContext('2d').drawImage(fc, 0, 0, W, uh + 2, 0, 0, W, uh + 2);
   const P = 64, pc = document.createElement('canvas');
   pc.width = P;
   pc.height = P;
@@ -5663,7 +5636,7 @@ function ltSprites(c) {
   pg.addColorStop(1, 'rgba(0,0,0,0)');
   px2.fillStyle = pg;
   px2.fillRect(0, 0, P, P);
-  return ltCache[key] = { lc, uc, pc, W, lh, uh };
+  return ltCache[key] = { pc, ring: ltRgba2(ltMix(c, 255, .4), 1), body: ltRgb(c) };
 }
 function drawStrikes(camX, camY) {
   if (!strikes.length)
@@ -5739,20 +5712,40 @@ function drawStrikes(camX, camY) {
       }
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎：1秒かけて段々大きくなる。下側は動かさず、上側だけゆらゆらさせる
+      // 残る炎：1秒かけて段々大きくなる。根元は固定で、上側だけゆらゆら（線で描くので継ぎ目なし）
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150) * Math.min(1, (LT_FIRE - tf) / 500);
       const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
-      const bottom = cy + TILE * .5 + TILE * .02;
+      const fl = 1 + .07 * Math.sin(tf / 95 + s.seed * 3), sway = (.09 * Math.sin(tf / 150 + s.seed) + .05 * Math.sin(tf / 83 + s.seed * 2)) * TILE * 2;
+      const hw = TILE * .5, mid = -TILE * .5, bc = sp.body;
       ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = inten;
       ctx.save();
-      ctx.translate(cx, bottom);
+      ctx.translate(cx, cy + TILE * .5 + TILE * .02);
       ctx.scale(gk, gk);
-      ctx.drawImage(sp.lc, -sp.W / 2, -sp.lh);
-      const sy = 1 + .07 * Math.sin(tf / 95 + s.seed * 3), sh = .09 * Math.sin(tf / 150 + s.seed) + .05 * Math.sin(tf / 83 + s.seed * 2);
-      ctx.translate(0, -sp.lh);
-      ctx.transform(1, 0, sh, sy, 0, 0);
-      ctx.drawImage(sp.uc, -sp.W / 2, -sp.uh);
+      // オレンジ（選んだ色）の部分：外側ほど半透明になるよう、少しずつ小さい形を重ねる
+      for (const L of [[1, 1, .22], [.95, .97, .3], [.9, .94, .45], [.84, .9, .8]]) {
+        ctx.save();
+        ctx.scale(L[0], L[1]);
+        ctx.beginPath();
+        ctx.moveTo(-hw, mid);
+        ctx.bezierCurveTo(-hw + sway * .15, mid - TILE * .8 * fl, -hw * .5 + sway * .5, mid - TILE * 1.2 * fl, sway, -TILE * 2.17 * fl);
+        ctx.bezierCurveTo(hw * .5 + sway * .5, mid - TILE * 1.2 * fl, hw + sway * .15, mid - TILE * .8 * fl, hw, mid);
+        ctx.ellipse(0, mid, hw, TILE * .5, 0, 0, Math.PI);
+        ctx.closePath();
+        ctx.globalAlpha = inten * L[2];
+        ctx.fillStyle = 'rgb(' + bc[0] + ',' + bc[1] + ',' + bc[2] + ')';
+        ctx.fill();
+        ctx.restore();
+      }
+      // 黄色っぽい輪と白い芯（下の1マス・動かない）
+      ctx.globalAlpha = inten;
+      ctx.fillStyle = sp.ring;
+      ctx.beginPath();
+      ctx.ellipse(0, mid, TILE * .4, TILE * .46, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgb(255,252,240)';
+      ctx.beginPath();
+      ctx.ellipse(0, mid, TILE * .32, TILE * .38, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
   }

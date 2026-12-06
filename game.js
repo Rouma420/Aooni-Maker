@@ -5590,6 +5590,9 @@ function ltRnd(seed, n) {
   const x = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
   return x - Math.floor(x);
 }
+function ltRgba2(v, a) {
+  return 'rgba(' + v[0] + ',' + v[1] + ',' + v[2] + ',' + a + ')';
+}
 function ltRgba(c, a) {
   const h = c.length === 4 ? c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c.slice(1);
   return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
@@ -5617,31 +5620,37 @@ function ltSprites(c) {
   const key = c + TILE;
   if (ltCache[key])
     return ltCache[key];
-  const W = Math.ceil(TILE * 1.5), H = Math.ceil(TILE * 2.1);
-  const fc = document.createElement('canvas');
-  fc.width = W;
-  fc.height = H;
-  const x = fc.getContext('2d');
-  x.globalCompositeOperation = 'lighter';
-  const white = ltMix(c, 255, .8), mid = ltRgb(c), dark = ltMix(c, 0, .5);
-  const blob = (px, py, r, col, a) => {
-    const gr = x.createRadialGradient(px, py, 0, px, py, r);
-    gr.addColorStop(0, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + a + ')');
-    gr.addColorStop(.55, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + a * .45 + ')');
-    gr.addColorStop(1, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0)');
-    x.fillStyle = gr;
-    x.fillRect(px - r, py - r, r * 2, r * 2);
+  const mk = (w, h) => {
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil(w);
+    cv.height = Math.ceil(h);
+    return cv;
   };
-  // 下1マスは白く明るい芯、その上はオレンジのやわらかい炎が先細りに伸びる
-  const cxm = W / 2, coreY = H - TILE * .55;
-  for (let i = 0; i < 16; i++) {
-    const h = i / 15, col = ltMix(c, 0, .1 + .3 * h);
-    blob(cxm, coreY - h * TILE * 1.15, TILE * (.52 - .3 * h), col, .38 * (1 - h * .75));
-  }
-  blob(cxm, coreY - TILE * .05, TILE * .72, mid, .55);
-  blob(cxm, coreY, TILE * .6, white, .85);
-  blob(cxm, coreY + TILE * .03, TILE * .42, white, .9);
-  blob(cxm, coreY - TILE * .12, TILE * .3, [255, 255, 255], .8);
+  // 下1マス（動かない）：白い芯とオレンジの縁
+  const bW = TILE * 1.3, bH = TILE * 1.1, bc = mk(bW, bH), bx = bc.getContext('2d');
+  const bg = bx.createRadialGradient(bW / 2, bH / 2 + TILE * .05, 0, bW / 2, bH / 2 + TILE * .02, TILE * .56);
+  bg.addColorStop(0, 'rgba(255,252,240,1)');
+  bg.addColorStop(.4, 'rgba(255,246,220,.97)');
+  bg.addColorStop(.68, ltRgba2(ltMix(c, 255, .35), .95));
+  bg.addColorStop(.88, ltRgba(c, .92));
+  bg.addColorStop(1, ltRgba2(ltMix(c, 0, .35), 0));
+  bx.fillStyle = bg;
+  bx.fillRect(0, 0, bW, bH);
+  // 上側（ここだけ動く）：先細りのオレンジの炎
+  const uW = TILE * 1.3, uH = TILE * 1.05, uc = mk(uW, uH), ux = uc.getContext('2d'), uw = TILE * .92;
+  const ug = ux.createLinearGradient(0, uH, 0, 0);
+  ug.addColorStop(0, ltRgba2(ltMix(c, 255, .2), .97));
+  ug.addColorStop(.5, ltRgba(c, .95));
+  ug.addColorStop(1, ltRgba2(ltMix(c, 0, .5), .92));
+  ux.shadowColor = ltRgba(c, .8);
+  ux.shadowBlur = TILE * .1;
+  ux.fillStyle = ug;
+  ux.beginPath();
+  ux.moveTo(uW / 2 - uw / 2, uH - 1);
+  ux.bezierCurveTo(uW / 2 - uw / 2, uH - TILE * .45, uW / 2 - uw * .45, uH - TILE * .7, uW / 2, TILE * .06);
+  ux.bezierCurveTo(uW / 2 + uw * .45, uH - TILE * .7, uW / 2 + uw / 2, uH - TILE * .45, uW / 2 + uw / 2, uH - 1);
+  ux.closePath();
+  ux.fill();
   const P = 64, pc = document.createElement('canvas');
   pc.width = P;
   pc.height = P;
@@ -5652,7 +5661,7 @@ function ltSprites(c) {
   pg.addColorStop(1, 'rgba(0,0,0,0)');
   px2.fillStyle = pg;
   px2.fillRect(0, 0, P, P);
-  return ltCache[key] = { fc, pc, W, H };
+  return ltCache[key] = { bc, uc, pc, bW, bH, uW, uH };
 }
 function drawStrikes(camX, camY) {
   if (!strikes.length)
@@ -5663,6 +5672,7 @@ function drawStrikes(camX, camY) {
     if (s.t < 0)
       continue;
     const cx = s.tx * TILE + HALF, cy = s.ty * TILE + HALF, fy = cy + 6, sp = ltSprites(s.c);
+    ctx.globalCompositeOperation = 'lighter';
     if (s.t < LT_WARN) {
       // 予告の跡（光る小さな板）：動きなし
       ctx.fillStyle = s.c;
@@ -5727,17 +5737,20 @@ function drawStrikes(camX, camY) {
       }
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎：色ごとに作った炎の画像を、ゆらして2枚重ねるだけ（軽い）
+      // 残る炎：下1マスは動かさず、上側だけゆらす（画像を貼るだけで軽い）
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 200) * Math.min(1, (LT_FIRE - tf) / 500);
-      const bottom = cy + TILE * .5 + TILE * .05;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = inten;
+      ctx.drawImage(sp.bc, cx - sp.bW / 2, cy - sp.bH / 2 + TILE * .02);
+      const ay = cy - TILE * .5 + TILE * .15;
       for (let k = 0; k < 2; k++) {
-        const sy = 1 + .08 * Math.sin(tf / (80 + k * 37) + s.seed + k * 2), sx = 1 + .05 * Math.sin(tf / (95 + k * 29) + k);
-        const sw = Math.sin(tf / (130 + k * 50) + s.seed * 2 + k) * TILE * .06;
-        ctx.globalAlpha = inten * (k ? .55 : 1);
+        const sy = 1 + (k ? .12 : .1) * Math.sin(tf / (k ? 60 : 85) + s.seed + k * 1.3);
+        const sh = (k ? .15 : .12) * Math.sin(tf / (k ? 90 : 110) + s.seed * 2 + k * 2);
+        ctx.globalAlpha = inten * (k ? .5 : 1);
         ctx.save();
-        ctx.translate(cx + sw, bottom);
-        ctx.scale(sx, sy);
-        ctx.drawImage(sp.fc, -sp.W / 2, -sp.H);
+        ctx.translate(cx, ay);
+        ctx.transform(1, 0, sh, sy, 0, 0);
+        ctx.drawImage(sp.uc, -sp.uW / 2, -sp.uH);
         ctx.restore();
       }
     }

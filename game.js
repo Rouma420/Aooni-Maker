@@ -5682,7 +5682,7 @@ function drawStrikes(camX, camY, marks) {
         // 落ちてくる雷：何度も折れ曲がりながら一気に落ちる（ほぼ白、ふちだけ選んだ色）
         const head = top + (fy - top) * Math.min(1, p / .18), colA = Math.max(0, 1 - p * 1.6);
         if (colA > 0) {
-          const seg = TILE * .75, fr = Math.floor(s.t / 200), pts = [];
+          const seg = TILE * .75, fr = Math.floor(s.t / 1000), pts = [];
           for (let y = top, i = 0; y < head; y += seg, i++)
             pts.push([cx + (y + seg >= fy ? 0 : (ltRnd(s.seed + fr, i) - .5) * TILE * .8), y]);
           pts.push([cx, head]);
@@ -5696,15 +5696,15 @@ function drawStrikes(camX, camY, marks) {
           };
           ctx.lineJoin = 'miter';
           ctx.lineCap = 'round';
-          bolt(pts, TILE * .4, s.c, colA * .45);
-          bolt(pts, TILE * .27, sp.lite, colA * .8);
-          bolt(pts, TILE * .12, '#fff', colA);
+          bolt(pts, TILE * .75, s.c, colA * .45);
+          bolt(pts, TILE * .5, sp.lite, colA * .8);
+          bolt(pts, TILE * .24, '#fff', colA);
           if (pts.length > 4) {
             const k = 2 + Math.floor(ltRnd(s.seed + fr, 50) * (pts.length - 4)), br = [pts[k]];
             for (let j = 1; j <= 3; j++)
               br.push([pts[k][0] + (ltRnd(s.seed + fr, 60 + j) < .5 ? -1 : 1) * TILE * .35 * j + (ltRnd(s.seed + fr, 70 + j) - .5) * TILE * .3, pts[k][1] + TILE * .45 * j]);
-            bolt(br, TILE * .2, sp.lite, colA * .6);
-            bolt(br, TILE * .08, '#fff', colA * .9);
+            bolt(br, TILE * .36, sp.lite, colA * .6);
+            bolt(br, TILE * .14, '#fff', colA * .9);
           }
         }
         // 着弾の白い爆煙
@@ -5733,10 +5733,10 @@ function drawStrikes(camX, camY, marks) {
       }
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎（幅0.8マス・高さ2.4マス）：下は動かない白い芯、上は煙のように薄れながら上っていく
+      // 残る炎（幅0.8マス・高さ2.4マス）：オレンジの体は上ほど半透明、中に黄色の輪と白い芯
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150) * Math.min(1, (LT_FIRE - tf) / 500);
       const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
-      const hw = TILE * .4, capH = TILE * 1.75, bc = sp.body;
+      const hw = TILE * .4, fh = TILE * 2.4, bc = sp.body;
       const capsule = (w, h, y0) => {
         ctx.beginPath();
         ctx.moveTo(-w, -y0 - w);
@@ -5749,23 +5749,20 @@ function drawStrikes(camX, camY, marks) {
       ctx.save();
       ctx.translate(cx, cy + TILE * .5 + TILE * .02);
       ctx.scale(gk, gk);
-      // 上の煙：オレンジの塊が上っていきながら大きく・薄くなって消えるのをくり返す
-      for (let i = 0; i < 10; i++) {
-        const ph = ((tf / 900 + i / 10) % 1), rr = TILE * (.3 + .16 * ph);
-        const px = Math.sin(i * 2.1 + s.seed) * TILE * .08 * ph, py = -(capH - TILE * .2) - ph * TILE * .85;
-        ctx.globalAlpha = inten * Math.pow(1 - ph, 1.3) * .8;
-        ctx.drawImage(sp.sm, px - rr, py - rr, rr * 2, rr * 2);
-      }
-      // 下のカプセル：オレンジの縁、黄色の輪、白い芯（動かない）
+      const og = ctx.createLinearGradient(0, 0, 0, -fh), oc = 'rgba(' + bc[0] + ',' + bc[1] + ',' + bc[2] + ',';
+      og.addColorStop(0, oc + '1)');
+      og.addColorStop(.5, oc + '.95)');
+      og.addColorStop(.8, oc + '.5)');
+      og.addColorStop(1, oc + '0)');
       ctx.globalAlpha = inten;
-      ctx.fillStyle = 'rgb(' + bc[0] + ',' + bc[1] + ',' + bc[2] + ')';
-      capsule(hw, capH, 0);
+      ctx.fillStyle = og;
+      capsule(hw, fh, 0);
       ctx.fill();
       ctx.fillStyle = sp.ring;
-      capsule(hw * .93, capH * .96, TILE * .03);
+      capsule(hw * .93, TILE * 1.9, TILE * .03);
       ctx.fill();
       ctx.fillStyle = 'rgb(255,252,240)';
-      capsule(hw * .84, TILE * 1.5, TILE * .05);
+      capsule(hw * .76, TILE * 1.35, TILE * .06);
       ctx.fill();
       ctx.restore();
     }

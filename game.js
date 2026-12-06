@@ -43,7 +43,7 @@ const bullets = [];
 let dmT = 0, dmV = 0, dmSnds = [];
 const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '', lt: false, ln: 8, lc: '#ff0', li: 1.5, lf: true };
 const LT_COLORS = ['#ff0', '#fa0', '#0ff', '#a0f', '#f0a', '#fff', '#0f0'];
-const LT_WARN = 1000, LT_FLASH = 700, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000;
+const LT_WARN = 1000, LT_FLASH = 700, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500;
 const strikes = [];
 const DM_LIFE = 10000;
 const player = { x: 0 * TILE + HALF, y: 0 * TILE + HALF, tx: 0, ty: 0, moving: false, face: 0, anim: 0 };
@@ -5528,6 +5528,8 @@ function updateDm() {
       if (!cleared && boxHit({ l: s.tx * TILE + 6, r: (s.tx + 1) * TILE - 6, t: s.ty * TILE + 6, b: (s.ty + 1) * TILE - 6 }, pb))
         caught = true;
     }
+    if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_KILL && !cleared && boxHit({ l: s.tx * TILE + 6, r: (s.tx + 1) * TILE - 6, t: s.ty * TILE + 6, b: (s.ty + 1) * TILE - 6 }, pb))
+      caught = true;
     if (s.t >= LT_WARN + (s.f ? LT_FIRE : LT_FLASH))
       strikes.splice(i, 1);
   }
@@ -5638,7 +5640,7 @@ function ltSprites(c) {
   px2.fillRect(0, 0, P, P);
   return ltCache[key] = { pc, ring: ltRgba2(ltMix(c, 255, .4), 1), body: ltRgb(c) };
 }
-function drawStrikes(camX, camY) {
+function drawStrikes(camX, camY, marks) {
   if (!strikes.length)
     return;
   ctx.save();
@@ -5647,19 +5649,21 @@ function drawStrikes(camX, camY) {
     if (s.t < 0)
       continue;
     const cx = s.tx * TILE + HALF, cy = s.ty * TILE + HALF, fy = cy + 6, sp = ltSprites(s.c);
+    if (marks !== s.t < LT_WARN)
+      continue;
     ctx.globalCompositeOperation = 'lighter';
     if (s.t < LT_WARN) {
       // 予告の跡（光る小さな板）：動きなし
       ctx.fillStyle = s.c;
       ctx.globalAlpha = .3;
-      ltPill(cx, fy, TILE * .8, TILE * .42);
+      ltPill(cx, fy, TILE * .56, TILE * .3);
       ctx.fill();
       ctx.globalAlpha = .85;
-      ltPill(cx, fy, TILE * .62, TILE * .3);
+      ltPill(cx, fy, TILE * .43, TILE * .21);
       ctx.fill();
       ctx.globalAlpha = .6;
       ctx.fillStyle = '#fff';
-      ltPill(cx, fy, TILE * .4, TILE * .15);
+      ltPill(cx, fy, TILE * .28, TILE * .1);
       ctx.fill();
     }
     else {
@@ -5736,16 +5740,28 @@ function drawStrikes(camX, camY) {
         ctx.fill();
         ctx.restore();
       }
-      // 黄色っぽい輪と白い芯（下の1マス・動かない）
+      // 黄色っぽい輪と大きな白い芯（炎の形からはみ出さないよう切り抜く）
+      ctx.save();
+      ctx.save();
+      ctx.scale(.9, .94);
+      ctx.beginPath();
+      ctx.moveTo(-hw, mid);
+      ctx.bezierCurveTo(-hw + sway * .15, mid - TILE * .8 * fl, -hw * .5 + sway * .5, mid - TILE * 1.2 * fl, sway, -TILE * 2.17 * fl);
+      ctx.bezierCurveTo(hw * .5 + sway * .5, mid - TILE * 1.2 * fl, hw + sway * .15, mid - TILE * .8 * fl, hw, mid);
+      ctx.ellipse(0, mid, hw, TILE * .5, 0, 0, Math.PI);
+      ctx.closePath();
+      ctx.restore();
+      ctx.clip();
       ctx.globalAlpha = inten;
       ctx.fillStyle = sp.ring;
       ctx.beginPath();
-      ctx.ellipse(0, mid, TILE * .4, TILE * .46, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -TILE * .92, TILE * .44, TILE * .9, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = 'rgb(255,252,240)';
       ctx.beginPath();
-      ctx.ellipse(0, mid, TILE * .32, TILE * .38, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -TILE * .86, TILE * .39, TILE * .78, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
       ctx.restore();
     }
   }
@@ -6532,6 +6548,7 @@ function draw() {
   fillMapBg(camX, camY, cv.width, cv.height, '#000');
   const r = viewRange(camX, camY, cv.width, cv.height);
   drawLayers(0, UNDER - 1, false, 'normal', r);
+  drawStrikes(camX, camY, true);
   drawSwJl(r, false);
   const topOn = [], chars = [];
   (wallPass ? topOn : chars).push({ foot: player.y + HALF, draw: () => (caught && deadStart ? drawFallen : drawPlayer)(Math.round(player.x - HALF), Math.round(player.y - HALF)) });
@@ -6553,7 +6570,7 @@ function draw() {
     }
   drawScene(r, false, chars);
   drawBullets(camX, camY);
-  drawStrikes(camX, camY);
+  drawStrikes(camX, camY, false);
   drawLayers(UNDER, LMAX - 1, false, 'all', r);
   topOn.sort((a, b) => a.foot - b.foot).forEach(h => h.draw());
   drawHitboxes();

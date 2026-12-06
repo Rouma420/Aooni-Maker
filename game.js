@@ -5626,26 +5626,38 @@ function ltSprites(c) {
     cv.height = Math.ceil(h);
     return cv;
   };
-  // 左右対称の炎（幅1マス・高さ2.2マス）：縦長でやわらかく、外側ほど半透明。下の1マスに白い芯
+  // 炎（幅1マス・高さ2.2マス）：半透明をやめ、はっきり見える形。先がとがり、下1マスに白い芯
   const W = Math.ceil(TILE * 1.1), H = Math.ceil(TILE * 2.25), fc = mk(W, H), fx = fc.getContext('2d');
-  const eli = (ex, ey, rx, ry, stops) => {
-    fx.save();
-    fx.translate(ex, ey);
-    fx.scale(1, ry / rx);
-    const gr = fx.createRadialGradient(0, 0, 0, 0, 0, rx);
-    stops.forEach(s2 => gr.addColorStop(s2[0], s2[1]));
-    fx.fillStyle = gr;
-    fx.fillRect(-rx, -rx, rx * 2, rx * 2);
-    fx.restore();
-  };
-  const body = ltMix(c, 0, .12), tip = ltMix(c, 0, .35);
-  eli(W / 2, H - TILE * 1.1, TILE * .52, TILE * 1.08, [[0, ltRgba2(body, .92)], [.5, ltRgba2(body, .8)], [.78, ltRgba2(body, .35)], [1, ltRgba2(body, 0)]]);
-  eli(W / 2, H - TILE * 1.75, TILE * .38, TILE * .55, [[0, ltRgba2(tip, .5)], [1, ltRgba2(tip, 0)]]);
-  eli(W / 2, H - TILE * .5, TILE * .4, TILE * .56, [[0, 'rgba(255,252,240,1)'], [.45, 'rgba(255,246,220,.85)'], [.75, ltRgba2(ltMix(c, 255, .4), .4)], [1, ltRgba2(ltMix(c, 255, .4), 0)]]);
+  const fcx = W / 2, hw = TILE * .5, fb = H - TILE * .03, mid = fb - TILE * .5, tipY = fb - TILE * 2.17;
+  fx.beginPath();
+  fx.moveTo(fcx - hw, mid);
+  fx.bezierCurveTo(fcx - hw, mid - TILE * .8, fcx - hw * .5, mid - TILE * 1.2, fcx, tipY);
+  fx.bezierCurveTo(fcx + hw * .5, mid - TILE * 1.2, fcx + hw, mid - TILE * .8, fcx + hw, mid);
+  fx.ellipse(fcx, mid, hw, TILE * .5, 0, 0, Math.PI);
+  fx.closePath();
+  const fg = fx.createLinearGradient(0, tipY, 0, fb);
+  fg.addColorStop(0, ltRgba2(ltMix(c, 0, .5), 1));
+  fg.addColorStop(.45, ltRgba2(ltMix(c, 0, .22), 1));
+  fg.addColorStop(.75, ltRgba2(ltMix(c, 255, .1), 1));
+  fg.addColorStop(1, ltRgba2(ltMix(c, 0, .1), 1));
+  fx.fillStyle = fg;
+  fx.fill();
+  fx.save();
+  fx.clip();
+  fx.translate(fcx, mid);
+  fx.scale(1, 1.1);
+  const cg = fx.createRadialGradient(0, 0, 0, 0, 0, TILE * .46);
+  cg.addColorStop(0, 'rgba(255,252,240,1)');
+  cg.addColorStop(.5, 'rgba(255,246,220,.95)');
+  cg.addColorStop(.8, ltRgba2(ltMix(c, 255, .45), .8));
+  cg.addColorStop(1, ltRgba2(ltMix(c, 255, .45), 0));
+  fx.fillStyle = cg;
+  fx.fillRect(-TILE * .5, -TILE * .5, TILE, TILE);
+  fx.restore();
   // 下1.1マス（動かさない）と上側（ゆらす）に分ける
-  const lh = Math.ceil(TILE * 1.1), uh = H - lh, lc = mk(W, lh), uc = mk(W, uh);
+  const lh = Math.ceil(TILE * 1.1), uh = H - lh, lc = mk(W, lh), uc = mk(W, uh + 2);
   lc.getContext('2d').drawImage(fc, 0, uh, W, lh, 0, 0, W, lh);
-  uc.getContext('2d').drawImage(fc, 0, 0, W, uh, 0, 0, W, uh);
+  uc.getContext('2d').drawImage(fc, 0, 0, W, uh + 2, 0, 0, W, uh + 2);
   const P = 64, pc = document.createElement('canvas');
   pc.width = P;
   pc.height = P;
@@ -5732,22 +5744,19 @@ function drawStrikes(camX, camY) {
       }
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎：下側は動かさず、上側だけ左右対称にゆらゆらさせる（画像を貼るだけで軽い）
+      // 残る炎：下側は動かさず、上側だけゆらゆらさせる（画像を貼るだけで軽い）
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 200) * Math.min(1, (LT_FIRE - tf) / 500);
       const bottom = cy + TILE * .5 + TILE * .02, splitY = bottom - sp.lh;
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = inten;
       ctx.drawImage(sp.lc, cx - sp.W / 2, splitY);
-      for (let k = 0; k < 2; k++) {
-        const sy = 1 + (k ? .1 : .08) * Math.sin(tf / (k ? 70 : 100) + s.seed + k * 1.7);
-        const sx = 1 + .04 * Math.sin(tf / (k ? 110 : 140) + s.seed * 2 + k);
-        ctx.globalAlpha = inten * (k ? .45 : 1);
-        ctx.save();
-        ctx.translate(cx, splitY);
-        ctx.scale(sx, sy);
-        ctx.drawImage(sp.uc, -sp.W / 2, -sp.uh);
-        ctx.restore();
-      }
+      // 上側だけ、横にも縦にもゆらゆら（根元は固定）
+      const sy = 1 + .07 * Math.sin(tf / 95 + s.seed * 3), sh = .09 * Math.sin(tf / 150 + s.seed) + .05 * Math.sin(tf / 83 + s.seed * 2);
+      ctx.save();
+      ctx.translate(cx, splitY);
+      ctx.transform(1, 0, sh, sy, 0, 0);
+      ctx.drawImage(sp.uc, -sp.W / 2, -sp.uh);
+      ctx.restore();
     }
   }
   ctx.restore();

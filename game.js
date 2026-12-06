@@ -5638,7 +5638,16 @@ function ltSprites(c) {
   pg.addColorStop(1, 'rgba(0,0,0,0)');
   px2.fillStyle = pg;
   px2.fillRect(0, 0, P, P);
-  return ltCache[key] = { pc, ring: ltRgba2(ltMix(c, 255, .4), 1), body: ltRgb(c) };
+  const sc = document.createElement('canvas');
+  sc.width = sc.height = 64;
+  const sx2 = sc.getContext('2d'), sg = sx2.createRadialGradient(32, 32, 0, 32, 32, 32), sb = ltMix(c, 255, .08);
+  sg.addColorStop(0, ltRgba2(sb, .95));
+  sg.addColorStop(.45, ltRgba2(sb, .55));
+  sg.addColorStop(1, ltRgba2(sb, 0));
+  sx2.fillStyle = sg;
+  sx2.fillRect(0, 0, 64, 64);
+  const lt = ltMix(c, 255, .78);
+  return ltCache[key] = { pc, sm: sc, ring: ltRgba2(ltMix(c, 255, .4), 1), body: ltRgb(c), lite: 'rgb(' + lt[0] + ',' + lt[1] + ',' + lt[2] + ')' };
 }
 function drawStrikes(camX, camY, marks) {
   if (!strikes.length)
@@ -5676,16 +5685,16 @@ function drawStrikes(camX, camY, marks) {
           for (let y = top; y < head; y += TILE * .3) {
             const tw = y / (TILE * .55) + s.t / 45, tp = Math.min(1, (y - top) / Math.max(1, head - top));
             for (let st = 0; st < 2; st++) {
-              const xx = cx + Math.sin(tw + st * Math.PI) * TILE * .13, rr = TILE * (.17 + .1 * tp);
-              ctx.globalAlpha = colA * (.55 + .4 * tp);
-              ctx.fillStyle = s.c;
+              const xx = cx + Math.sin(tw + st * Math.PI) * TILE * .15, rr = TILE * (.2 + .1 * tp);
+              ctx.globalAlpha = colA * (.6 + .4 * tp);
+              ctx.fillStyle = sp.lite;
               ctx.beginPath();
               ctx.arc(xx, y, rr, 0, Math.PI * 2);
               ctx.fill();
-              ctx.globalAlpha = colA * .7 * tp;
+              ctx.globalAlpha = colA * (.5 + .5 * tp);
               ctx.fillStyle = '#fff';
               ctx.beginPath();
-              ctx.arc(xx, y, rr * .45, 0, Math.PI * 2);
+              ctx.arc(xx, y, rr * .62, 0, Math.PI * 2);
               ctx.fill();
             }
           }
@@ -5716,51 +5725,40 @@ function drawStrikes(camX, camY, marks) {
       }
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎（幅0.8マス・高さ2.4マス）：1秒かけて段々大きくなる。根元は固定で、上の方だけゆらゆら
+      // 残る炎（幅0.8マス・高さ2.4マス）：下は動かない白い芯、上は煙のように薄れながら上っていく
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150) * Math.min(1, (LT_FIRE - tf) / 500);
       const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
-      const fl = 1 + .05 * Math.sin(tf / 95 + s.seed * 3), sway = (.09 * Math.sin(tf / 150 + s.seed) + .05 * Math.sin(tf / 83 + s.seed * 2)) * TILE * 1.6;
-      const hw = TILE * .4, ym = -TILE * .45, topH = TILE * 2.4 * fl, bc = sp.body;
-      const flamePath = () => {
+      const hw = TILE * .4, capH = TILE * 1.4, bc = sp.body;
+      const capsule = (w, h, y0) => {
         ctx.beginPath();
-        ctx.moveTo(-hw, ym);
-        ctx.bezierCurveTo(-hw, -topH * .5, -hw + sway * .2, -(topH - TILE * .7), -hw * .96 + sway * .85, -(topH - TILE * .5));
-        ctx.bezierCurveTo(-hw * .7 + sway, -topH, hw * .7 + sway, -topH, hw * .96 + sway * .85, -(topH - TILE * .5));
-        ctx.bezierCurveTo(hw + sway * .2, -(topH - TILE * .7), hw, -topH * .5, hw, ym);
-        ctx.ellipse(0, ym, hw, TILE * .45, 0, 0, Math.PI);
+        ctx.moveTo(-w, -y0 - w);
+        ctx.arc(0, -y0 - w, w, Math.PI, 0);
+        ctx.lineTo(w, -y0 - h + w);
+        ctx.arc(0, -y0 - h + w, w, 0, Math.PI);
         ctx.closePath();
       };
       ctx.globalCompositeOperation = 'source-over';
       ctx.save();
       ctx.translate(cx, cy + TILE * .5 + TILE * .02);
       ctx.scale(gk, gk);
-      // オレンジ（選んだ色）の部分：外側ほど半透明になるよう、少しずつ小さい形を重ねる
-      for (const L of [[1, 1, .22], [.95, .97, .3], [.9, .94, .45], [.84, .9, .8]]) {
-        ctx.save();
-        ctx.scale(L[0], L[1]);
-        flamePath();
-        ctx.globalAlpha = inten * L[2];
-        ctx.fillStyle = 'rgb(' + bc[0] + ',' + bc[1] + ',' + bc[2] + ')';
-        ctx.fill();
-        ctx.restore();
+      // 上の煙：オレンジの塊が上っていきながら大きく・薄くなって消えるのをくり返す
+      for (let i = 0; i < 7; i++) {
+        const ph = ((tf / 900 + i / 7) % 1), rr = TILE * (.3 + .16 * ph);
+        const px = Math.sin(i * 2.1 + s.seed) * TILE * .08 * ph, py = -(capH - TILE * .15) - ph * TILE * 1.0;
+        ctx.globalAlpha = inten * Math.pow(1 - ph, 1.3) * .85;
+        ctx.drawImage(sp.sm, px - rr, py - rr, rr * 2, rr * 2);
       }
-      // 黄色っぽい輪と白い芯（白は炎の高さの約5割）：炎の形からはみ出さないよう切り抜く
-      ctx.save();
-      ctx.save();
-      ctx.scale(.9, .94);
-      flamePath();
-      ctx.restore();
-      ctx.clip();
+      // 下のカプセル：オレンジの縁、黄色の輪、白い芯（動かない）
       ctx.globalAlpha = inten;
+      ctx.fillStyle = 'rgb(' + bc[0] + ',' + bc[1] + ',' + bc[2] + ')';
+      capsule(hw, capH, 0);
+      ctx.fill();
       ctx.fillStyle = sp.ring;
-      ctx.beginPath();
-      ctx.ellipse(0, -TILE * .8, TILE * .37, TILE * .76, 0, 0, Math.PI * 2);
+      capsule(hw * .92, capH * .94, TILE * .03);
       ctx.fill();
       ctx.fillStyle = 'rgb(255,252,240)';
-      ctx.beginPath();
-      ctx.ellipse(0, -TILE * .68, TILE * .32, TILE * .6, 0, 0, Math.PI * 2);
+      capsule(hw * .82, TILE * 1.2, TILE * .06);
       ctx.fill();
-      ctx.restore();
       ctx.restore();
     }
   }

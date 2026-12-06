@@ -41,8 +41,8 @@ resize();
 let oniSk = null, dmSk = null;
 const bullets = [];
 let dmT = 0, dmV = 0, dmSnds = [];
-const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '', lt: false, ln: 8, lc: '#ff0', li: 1.5, lf: true };
-const LT_COLORS = ['#ff0', '#fa0', '#0ff', '#a0f', '#f0a', '#fff', '#0f0'];
+const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '', lt: false, ln: 8, lc: '#ff0', li: 1.5, lf: true, ls: '' };
+const LT_COLORS = ['#f00', '#fa0', '#ff0', '#0f0', '#0ff', '#00f', '#a0f', '#fff', '#000'];
 const LT_WARN = 1000, LT_FLASH = 800, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500, LT_TINT = .5;
 const strikes = [];
 const DM_LIFE = 10000;
@@ -129,7 +129,7 @@ const cN = (v, a, b, d) => {
   return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d;
 };
 const dsN = v => Math.round(cN(v, .5, 30, 4) * 2) / 2, dsOld = v => Math.round(cN(v, 1, 12, 3) * 1.25 * 2) / 2;
-const mkOni = (p, ver) => ({ s: p.length > 2 ? cS(p[2]) : ONI_SPEED, m: p[4] === 1 ? 1 : 0, ax: p[5] === 1 ? 1 : 0, db: p[6] === 1 ? 1 : 0, dn: Math.round(cN(p[7], 1, 36, 16)), di: cN(p[8], .1, 10, 1.5), ds: ver >= 5 ? dsN(p[9]) : dsOld(p[9]), k: p.length > 10 ? String(p[10] || '') : null, w: p[11] === 1 ? 1 : 0, bk: p.length > 12 ? String(p[12] || '') : null, bs: p.length > 13 ? String(p[13] || '') : null, at: p.length > 14 ? Math.round(cN(p[14], 0, 999, 0)) : 0, lp: p.length > 15 ? Math.round(cN(p[15], 0, 999, 0)) : 0, lt: p.length > 16 ? Math.round(cN(p[16], 0, 36, 0)) : 0, lc: p.length > 17 && LT_COLORS.includes(String(p[17])) ? String(p[17]) : '#ff0', li: p.length > 18 ? cN(p[18], .5, 10, 1.5) : 1.5, lf: p.length > 19 ? (p[19] === 1 ? 1 : 0) : 1 });
+const mkOni = (p, ver) => ({ s: p.length > 2 ? cS(p[2]) : ONI_SPEED, m: p[4] === 1 ? 1 : 0, ax: p[5] === 1 ? 1 : 0, db: p[6] === 1 ? 1 : 0, dn: Math.round(cN(p[7], 1, 36, 16)), di: cN(p[8], .1, 10, 1.5), ds: ver >= 5 ? dsN(p[9]) : dsOld(p[9]), k: p.length > 10 ? String(p[10] || '') : null, w: p[11] === 1 ? 1 : 0, bk: p.length > 12 ? String(p[12] || '') : null, bs: p.length > 13 ? String(p[13] || '') : null, at: p.length > 14 ? Math.round(cN(p[14], 0, 999, 0)) : 0, lp: p.length > 15 ? Math.round(cN(p[15], 0, 999, 0)) : 0, lt: p.length > 16 ? Math.round(cN(p[16], 0, 36, 0)) : 0, lc: p.length > 17 && LT_COLORS.includes(String(p[17])) ? String(p[17]) : '#ff0', li: p.length > 18 ? cN(p[18], .5, 10, 1.5) : 1.5, lf: p.length > 19 ? (p[19] === 1 ? 1 : 0) : 1, ls: p.length > 20 ? String(p[20] || '') : '' });
 // ==========================================================
 // エディタ状態・レイヤー・取り消し（Undo）履歴
 // ==========================================================
@@ -562,7 +562,7 @@ function startDeath() {
 // ==========================================================
 
 function mkOniRt(x, y, v, atMs, noWait) {
-  return { sw: noWait ? 0 : SPAWN_MS, tx: x, ty: y, x: x * TILE + HALF, y: y * TILE + HALF, moving: false, face: 0, anim: 0, dir: 1, dt: (v.di || 0) * 1000, dv: 0, s: v.s, m: v.m, ax: v.ax, db: v.db, dn: v.dn, di: v.di, ds: v.ds, k: v.k, w: v.w, bk: v.bk, bs: v.bs, at: atMs, lo: v.lp > 0 ? 1 : 0, lt: v.lt || 0, lc: v.lc || '#ff0', li: v.li || 1.5, lf: v.lf === 0 ? 0 : 1 };
+  return { sw: noWait ? 0 : SPAWN_MS, tx: x, ty: y, x: x * TILE + HALF, y: y * TILE + HALF, moving: false, face: 0, anim: 0, dir: 1, dt: (v.di || 0) * 1000, dv: 0, s: v.s, m: v.m, ax: v.ax, db: v.db, dn: v.dn, di: v.di, ds: v.ds, k: v.k, w: v.w, bk: v.bk, bs: v.bs, at: atMs, lo: v.lp > 0 ? 1 : 0, lt: v.lt || 0, lc: v.lc || '#ff0', li: v.li || 1.5, lf: v.lf === 0 ? 0 : 1, ls: v.ls || '' };
 }
 function resetOnis() {
   onisRt = [];
@@ -1893,7 +1893,7 @@ function paint(c) {
     }
     if (ocol.has(key) || starts.has(key) || jls.has(key) || sws.has(key) || sts.has(key) || vns.has(key))
       return;
-    setOni(key, { s: oniSpeed, m: oniMode, ax: oniAxis, db: dm.on ? 1 : 0, dn: dm.n, di: dm.i, ds: dm.s, k: oniSk ? sid(oniSk) : '', w: oniWall, bk: dmSk ? sid(dmSk) : '', bs: dm.snd || '', at: oniAt, lp: oniLoop ? oniLoopSec : 0, lt: dm.lt ? dm.ln : 0, lc: dm.lc, li: dm.li, lf: dm.lf ? 1 : 0 });
+    setOni(key, { s: oniSpeed, m: oniMode, ax: oniAxis, db: dm.on ? 1 : 0, dn: dm.n, di: dm.i, ds: dm.s, k: oniSk ? sid(oniSk) : '', w: oniWall, bk: dmSk ? sid(dmSk) : '', bs: dm.snd || '', at: oniAt, lp: oniLoop ? oniLoopSec : 0, lt: dm.lt ? dm.ln : 0, lc: dm.lc, li: dm.li, lf: dm.lf ? 1 : 0, ls: dm.ls || '' });
     return;
   }
   if (colMode === 'pat') {
@@ -2083,7 +2083,7 @@ function serMap() {
     return a;
   });
   const O = [];
-  onis.forEach((v, k) => O.push([kx(k), ky(k), v.s, 1, v.m, v.ax, v.db, v.dn, v.di, v.ds, v.k == null ? '' : v.k, v.w ? 1 : 0, v.bk == null ? '' : v.bk, v.bs == null ? '' : v.bs, v.at || 0, v.lp || 0, v.lt || 0, v.lc || '#ff0', v.li || 1.5, v.lf === 0 ? 0 : 1]));
+  onis.forEach((v, k) => O.push([kx(k), ky(k), v.s, 1, v.m, v.ax, v.db, v.dn, v.di, v.ds, v.k == null ? '' : v.k, v.w ? 1 : 0, v.bk == null ? '' : v.bk, v.bs == null ? '' : v.bs, v.at || 0, v.lp || 0, v.lt || 0, v.lc || '#ff0', v.li || 1.5, v.lf === 0 ? 0 : 1, v.ls == null ? '' : v.ls]));
   const P = [];
   pcol.forEach((v, k) => P.push([kx(k), ky(k)]));
   const C = [];
@@ -5400,7 +5400,7 @@ const dmN = (v, a, b, d) => {
   return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d;
 };
 function saveDm() {
-  dbPut('dmCfg', { on: dm.on, n: dm.n, i: dm.i, s: dm.s, snd: dm.snd, u: 1, lt: dm.lt, ln: dm.ln, lc: dm.lc, li: dm.li, lf: dm.lf }).catch(() => {
+  dbPut('dmCfg', { on: dm.on, n: dm.n, i: dm.i, s: dm.s, snd: dm.snd, u: 1, lt: dm.lt, ln: dm.ln, lc: dm.lc, li: dm.li, lf: dm.lf, ls: dm.ls }).catch(() => {
   });
 }
 function saveDmSnds() {
@@ -5424,6 +5424,7 @@ async function loadDm() {
       dm.lc = LT_COLORS.includes(c.lc) ? c.lc : '#ff0';
       dm.li = dmN(c.li, .5, 10, 1.5);
       dm.lf = c.lf !== false;
+      dm.ls = typeof c.ls === 'string' ? c.ls : '';
     }
     const l = await dbGet('dmSnds');
     if (Array.isArray(l))
@@ -5437,6 +5438,8 @@ async function loadDm() {
       }
     if (!dmSnds.some(q => q.id === dm.snd))
       dm.snd = '';
+    if (!dmSnds.some(q => q.id === dm.ls))
+      dm.ls = '';
   }
   catch (e) {
     console.warn(e);
@@ -5449,12 +5452,14 @@ function removeDmSnd(id) {
   dmSnds.splice(i, 1);
   if (dm.snd === id)
     dm.snd = '';
+  if (dm.ls === id)
+    dm.ls = '';
   saveDmSnds();
   saveDm();
   renderEdMenu();
 }
 let dmSndErr = '';
-async function dmSndAdd(f) {
+async function dmSndAdd(f, forLt) {
   const fail = t => {
     dmSndErr = t;
     renderEdMenu();
@@ -5477,7 +5482,10 @@ async function dmSndAdd(f) {
     const blob = new Blob([data], { type: f.type || 'audio/wav' });
     const u = { id: 'u' + Date.now(), name: f.name.replace(/\.[^.]+$/, ''), blob, buf };
     dmSnds.push(u);
-    dm.snd = u.id;
+    if (forLt)
+      dm.ls = u.id;
+    else
+      dm.snd = u.id;
     dmSndErr = '';
     saveDmSnds();
     saveDm();
@@ -5528,6 +5536,11 @@ function updateDm() {
       if (!cleared && boxHit({ l: s.tx * TILE + 6, r: (s.tx + 1) * TILE - 6, t: s.ty * TILE + 6, b: (s.ty + 1) * TILE - 6 }, pb))
         caught = true;
     }
+    if (!s.g.played && s.t >= LT_WARN) {
+      s.g.played = true;
+      if (s.g.snd)
+        playDmSnd(s.g.snd);
+    }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_KILL && !cleared && boxHit({ l: s.tx * TILE + 6, r: (s.tx + 1) * TILE - 6, t: s.ty * TILE + 6, b: (s.ty + 1) * TILE - 6 }, pb))
       caught = true;
     if (s.t >= LT_WARN + (s.f ? LT_FIRE : LT_FLASH))
@@ -5554,7 +5567,7 @@ function updateDm() {
       o.ltT = (o.ltT === undefined ? cyc : o.ltT) + STEP;
       if (o.ltT >= cyc) {
         o.ltT = 0;
-        spawnStrikes(o.lt, o.lc, o.lf !== 0);
+        spawnStrikes(o.lt, o.lc, o.lf !== 0, o.ls);
       }
     }
     o.dt += STEP;
@@ -5576,7 +5589,7 @@ function updateDm() {
     startDeath();
 }
 // 落雷：2秒周期で、プレイヤーの半径5マス内のマスに0.5秒の間にランダムな時間差で予告（跡）を出し、1秒後に雷が落ちる
-function spawnStrikes(n, color, fire) {
+function spawnStrikes(n, color, fire, snd) {
   const px = Math.floor(player.x / TILE), py = Math.floor(player.y / TILE), c = [];
   for (let dy = -LT_R; dy <= LT_R; dy++)
     for (let dx = -LT_R; dx <= LT_R; dx++)
@@ -5586,7 +5599,8 @@ function spawnStrikes(n, color, fire) {
     const j = Math.floor(Math.random() * (i + 1));
     [c[i], c[j]] = [c[j], c[i]];
   }
-  c.slice(0, n).forEach(([tx, ty]) => strikes.push({ tx, ty, t: -Math.random() * LT_SPREAD, hit: false, f: !!fire, c: color || '#ff0', seed: Math.random() * 1000 }));
+  const grp = { snd: snd || '', played: false };
+  c.slice(0, n).forEach(([tx, ty]) => strikes.push({ tx, ty, g: grp, t: -Math.random() * LT_SPREAD, hit: false, f: !!fire, c: color || '#ff0', seed: Math.random() * 1000 }));
 }
 function ltRnd(seed, n) {
   const x = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
@@ -5699,7 +5713,36 @@ function ltSprites(c) {
   bx2.fillStyle = bvg;
   bx2.fillRect(0, 0, 32, 128);
   const lt = ltMix(c, 255, LT_TINT);
-  return ltCache[key] = { pc, bm, fl: fcv, FW, FH, sm: sc, ring: ltRgba2(ltMix(c, 255, LT_TINT), 1), body: ltRgb(c), lite: 'rgb(' + lt[0] + ',' + lt[1] + ',' + lt[2] + ')' };
+  // 落雷の印：中心が白く、外側へ色がなめらかに薄れる1枚のグラデーション
+  const mkS = document.createElement('canvas');
+  mkS.width = 64;
+  mkS.height = 32;
+  const mx = mkS.getContext('2d');
+  mx.translate(32, 16);
+  mx.scale(1, .5);
+  const mg = mx.createRadialGradient(0, 0, 0, 0, 0, 32);
+  mg.addColorStop(0, 'rgba(255,255,255,1)');
+  mg.addColorStop(.28, 'rgba(255,255,255,.85)');
+  mg.addColorStop(.5, ltRgba2(lt, .85));
+  mg.addColorStop(.75, ltRgba(c, .6));
+  mg.addColorStop(1, ltRgba(c, 0));
+  mx.fillStyle = mg;
+  mx.fillRect(-32, -32, 64, 64);
+  // 落ちてくる雷：中心が白く、外側へなめらかに薄れる横方向のグラデーション
+  const bt = document.createElement('canvas');
+  bt.width = 32;
+  bt.height = 4;
+  const btx = bt.getContext('2d'), btg = btx.createLinearGradient(0, 0, 32, 0);
+  btg.addColorStop(0, ltRgba(c, 0));
+  btg.addColorStop(.2, ltRgba(c, .35));
+  btg.addColorStop(.38, ltRgba2(lt, .75));
+  btg.addColorStop(.5, 'rgba(255,255,255,1)');
+  btg.addColorStop(.62, ltRgba2(lt, .75));
+  btg.addColorStop(.8, ltRgba(c, .35));
+  btg.addColorStop(1, ltRgba(c, 0));
+  btx.fillStyle = btg;
+  btx.fillRect(0, 0, 32, 4);
+  return ltCache[key] = { pc, bm, mk: mkS, bt, fl: fcv, FW, FH, sm: sc, ring: ltRgba2(ltMix(c, 255, LT_TINT), 1), body: ltRgb(c), lite: 'rgb(' + lt[0] + ',' + lt[1] + ',' + lt[2] + ')' };
 }
 function drawStrikes(camX, camY, marks) {
   if (!strikes.length)
@@ -5714,37 +5757,19 @@ function drawStrikes(camX, camY, marks) {
       continue;
     ctx.globalCompositeOperation = 'lighter';
     if (s.t < LT_WARN) {
-      // 予告の跡（光る小さな板）：動きなし
-      ctx.fillStyle = s.c;
-      ctx.globalAlpha = .3;
-      ltPill(cx, fy, TILE * .6, TILE * .3);
-      ctx.fill();
-      ctx.globalAlpha = .85;
-      ctx.fillStyle = sp.lite;
-      ltPill(cx, fy, TILE * .46, TILE * .22);
-      ctx.fill();
-      ctx.globalAlpha = .6;
-      ctx.fillStyle = '#fff';
-      ltPill(cx, fy, TILE * .3, TILE * .11);
-      ctx.fill();
+      // 予告の跡：1枚のグラデーション（動きなし）
+      ctx.globalAlpha = 1;
+      ctx.drawImage(sp.mk, cx - TILE * .375, fy - TILE * .19, TILE * .75, TILE * .38);
     }
     else {
       const p = (s.t - LT_WARN) / LT_FLASH;
       if (p < 1) {
-        const ease = 1 - Math.pow(1 - Math.min(1, p / .5), 3), top = camY - TILE;
+        const ease = 1 - Math.pow(1 - Math.min(1, p / .2), 3), top = camY - TILE;
         // 落ちてくる雷：まっすぐ一気に落ちる、やわらかい光（外側ほど薄く、中心は白）
         const head = top + (fy - top) * Math.min(1, p / .18), colA = Math.max(0, 1 - p * 1.6);
         if (colA > 0 && head > top) {
-          ctx.lineCap = 'round';
-          [[.9, s.c, .16], [.7, s.c, .24], [.5, sp.lite, .4], [.32, sp.lite, .65], [.16, '#fff', 1]].forEach(L => {
-            ctx.beginPath();
-            ctx.moveTo(cx, top);
-            ctx.lineTo(cx, head);
-            ctx.lineWidth = TILE * L[0];
-            ctx.strokeStyle = L[1];
-            ctx.globalAlpha = colA * L[2];
-            ctx.stroke();
-          });
+          ctx.globalAlpha = colA;
+          ctx.drawImage(sp.bt, cx - TILE * .45, top, TILE * .9, head - top);
         }
         // 着弾後も残る、やわらかい光の柱（だんだん細く薄く）
         const bwid = TILE * (1.0 - .55 * p);
@@ -6196,6 +6221,32 @@ function oniParams(wide) {
         saveDm();
         re();
       }));
+      const lh = document.createElement('div');
+      lh.className = 'mh';
+      lh.style.cssText = 'flex:1 0 100%;width:100%';
+      lh.textContent = '落雷のサウンド';
+      d.appendChild(lh);
+      const ls2 = document.createElement('div');
+      ls2.style.cssText = 'flex:1 0 100%;display:flex;flex-direction:column;gap:calc(6 * var(--u));width:100%';
+      ls2.appendChild(sndRows({ list: dmSnds, sel: () => dm.ls,
+        pick: u => {
+          dm.ls = dm.ls === u.id ? '' : u.id;
+          saveDm();
+          if (dm.ls)
+            playDmSnd(dm.ls);
+          re();
+        },
+        rename: (u, n) => {
+          u.name = n;
+          saveDmSnds();
+        },
+        remove: u => removeDmSnd(u.id),
+        reorder: ids => {
+          reorderBy(dmSnds, ids);
+          saveDmSnds();
+        },
+        add: f => dmSndAdd(f, true), err: () => dmSndErr, rerender: re }));
+      d.appendChild(ls2);
       d.appendChild(stepper('落雷の間隔（秒）', () => dm.li, v => {
         dm.li = v;
         saveDm();
@@ -7334,9 +7385,13 @@ async function exportStage(id) {
     const usedDmSndIds = new Set();
     if (dm.snd)
       usedDmSndIds.add(dm.snd);
+    if (dm.ls)
+      usedDmSndIds.add(dm.ls);
     onis.forEach(v => {
       if (v.bs)
         usedDmSndIds.add(v.bs);
+      if (v.ls)
+        usedDmSndIds.add(v.ls);
     });
     const expDmSnds = [];
     for (const u of dmSnds) {

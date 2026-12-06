@@ -5604,131 +5604,143 @@ function ltPill(cx, cy, w, h) {
   ctx.arc(cx - w / 2 + r, cy, r, Math.PI / 2, Math.PI * 1.5);
   ctx.closePath();
 }
+const ltCache = {};
+function ltRgb(c) {
+  const h = c.length === 4 ? c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c.slice(1);
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function ltMix(c, t, k) {
+  return ltRgb(c).map(v => Math.round(v + (t - v) * k));
+}
+// 炎と爆煙の画像を色ごとに1回だけ作って使い回す（毎フレームの描画を軽くする）
+function ltSprites(c) {
+  const key = c + TILE;
+  if (ltCache[key])
+    return ltCache[key];
+  const W = Math.ceil(TILE * 1.5), H = Math.ceil(TILE * 2.7);
+  const fc = document.createElement('canvas');
+  fc.width = W;
+  fc.height = H;
+  const x = fc.getContext('2d');
+  x.globalCompositeOperation = 'lighter';
+  const white = ltMix(c, 255, .8), mid = ltRgb(c), dark = ltMix(c, 0, .5);
+  const blob = (px, py, r, col, a) => {
+    const gr = x.createRadialGradient(px, py, 0, px, py, r);
+    gr.addColorStop(0, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + a + ')');
+    gr.addColorStop(.55, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + a * .45 + ')');
+    gr.addColorStop(1, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0)');
+    x.fillStyle = gr;
+    x.fillRect(px - r, py - r, r * 2, r * 2);
+  };
+  const baseY = H - TILE * .55, span = H - TILE * 1.0;
+  for (let i = 0; i < 110; i++) {
+    const h = Math.pow(ltRnd(3, i), 1.5);
+    const py = baseY - h * span, spread = TILE * .5 * (1 - h * .7);
+    const px = W / 2 + (ltRnd(5, i + 200) - .5) * 2 * spread;
+    const r = TILE * (.36 * (1 - h * .75) + .1) * (.6 + ltRnd(8, i + 400) * .8);
+    const col = h < .2 ? white : h < .55 ? mid : dark;
+    blob(px, py, r, col, .2 * (1 - h * .6));
+  }
+  blob(W / 2, baseY + TILE * .05, TILE * .45, white, .75);
+  blob(W / 2, baseY - TILE * .15, TILE * .3, white, .6);
+  const P = 64, pc = document.createElement('canvas');
+  pc.width = P;
+  pc.height = P;
+  const px2 = pc.getContext('2d'), pg = px2.createRadialGradient(P / 2, P / 2, 0, P / 2, P / 2, P / 2);
+  pg.addColorStop(0, 'rgba(255,255,255,1)');
+  pg.addColorStop(.45, 'rgba(255,255,255,.55)');
+  pg.addColorStop(.75, ltRgba(c, .35));
+  pg.addColorStop(1, 'rgba(0,0,0,0)');
+  px2.fillStyle = pg;
+  px2.fillRect(0, 0, P, P);
+  return ltCache[key] = { fc, pc, W, H };
+}
 function drawStrikes(camX, camY) {
   if (!strikes.length)
     return;
   ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
   for (const s of strikes) {
     if (s.t < 0)
       continue;
-    const cx = s.tx * TILE + HALF, cy = s.ty * TILE + HALF, fy = cy + 6;
+    const cx = s.tx * TILE + HALF, cy = s.ty * TILE + HALF, fy = cy + 6, sp = ltSprites(s.c);
     if (s.t < LT_WARN) {
       // 予告の跡（光る小さな板）：動きなし
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.shadowColor = s.c;
-      ctx.shadowBlur = TILE * .4;
-      ctx.globalAlpha = .8;
       ctx.fillStyle = s.c;
+      ctx.globalAlpha = .3;
+      ltPill(cx, fy, TILE * .8, TILE * .42);
+      ctx.fill();
+      ctx.globalAlpha = .85;
       ltPill(cx, fy, TILE * .62, TILE * .3);
       ctx.fill();
-      ctx.shadowBlur = 0;
       ctx.globalAlpha = .6;
       ctx.fillStyle = '#fff';
       ltPill(cx, fy, TILE * .4, TILE * .15);
       ctx.fill();
     }
     else {
-      const p = (s.t - LT_WARN) / LT_FLASH, fade = Math.max(0, 1 - p);
-      const top = camY - TILE, bot = fy;
-      const ease = 1 - Math.pow(1 - Math.min(1, p / .5), 3);
-      ctx.globalCompositeOperation = 'lighter';
-      // 落ちてくる炎の柱：2本の筋がねじれながら一気に落ちる
-      const head = top + (bot - top) * Math.min(1, p / .18), colA = Math.max(0, 1 - p * 1.6);
-      if (colA > 0) {
-        ctx.shadowColor = s.c;
-        ctx.shadowBlur = TILE * .3;
-        for (let y = top; y < head; y += TILE * .2) {
-          const tw = y / (TILE * .55) + s.t / 45, tp = Math.min(1, (y - top) / Math.max(1, head - top));
-          for (let st = 0; st < 2; st++) {
-            const xx = cx + Math.sin(tw + st * Math.PI) * TILE * .13, rr = TILE * (.15 + .1 * tp);
-            ctx.globalAlpha = colA * (.55 + .4 * tp);
-            ctx.fillStyle = s.c;
-            ctx.beginPath();
-            ctx.arc(xx, y, rr, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.globalAlpha = colA * .7 * tp;
-            ctx.fillStyle = '#fff';
-            ctx.beginPath();
-            ctx.arc(xx, y, rr * .45, 0, Math.PI * 2);
-            ctx.fill();
+      const p = (s.t - LT_WARN) / LT_FLASH;
+      if (p < 1) {
+        const ease = 1 - Math.pow(1 - Math.min(1, p / .5), 3), top = camY - TILE;
+        // 落ちてくる炎の柱：2本の筋がねじれながら一気に落ちる
+        const head = top + (fy - top) * Math.min(1, p / .18), colA = Math.max(0, 1 - p * 1.6);
+        if (colA > 0) {
+          for (let y = top; y < head; y += TILE * .3) {
+            const tw = y / (TILE * .55) + s.t / 45, tp = Math.min(1, (y - top) / Math.max(1, head - top));
+            for (let st = 0; st < 2; st++) {
+              const xx = cx + Math.sin(tw + st * Math.PI) * TILE * .13, rr = TILE * (.17 + .1 * tp);
+              ctx.globalAlpha = colA * (.55 + .4 * tp);
+              ctx.fillStyle = s.c;
+              ctx.beginPath();
+              ctx.arc(xx, y, rr, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalAlpha = colA * .7 * tp;
+              ctx.fillStyle = '#fff';
+              ctx.beginPath();
+              ctx.arc(xx, y, rr * .45, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
         }
-        ctx.shadowBlur = 0;
-      }
-      // 着弾の白い爆煙
-      for (let q = 0; q < 8; q++) {
-        const ang = ltRnd(s.seed, q + 5) * Math.PI * 2, dist = TILE * (.15 + ltRnd(s.seed, q + 15) * .65) * ease;
-        const px = cx + Math.cos(ang) * dist * 1.4, py = fy - TILE * .15 + Math.sin(ang) * dist * .6 - ease * TILE * .2;
-        const rr = TILE * (.35 + ltRnd(s.seed, q + 25) * .35) * (.4 + .6 * ease);
-        const gp = ctx.createRadialGradient(px, py, 0, px, py, rr);
-        gp.addColorStop(0, 'rgba(255,255,255,1)');
-        gp.addColorStop(.5, 'rgba(255,255,255,.55)');
-        gp.addColorStop(1, 'rgba(0,0,0,0)');
+        // 着弾の白い爆煙
         ctx.globalAlpha = Math.max(0, 1 - p * 1.3);
-        ctx.fillStyle = gp;
+        for (let q = 0; q < 6; q++) {
+          const ang = ltRnd(s.seed, q + 5) * Math.PI * 2, dist = TILE * (.15 + ltRnd(s.seed, q + 15) * .65) * ease;
+          const px = cx + Math.cos(ang) * dist * 1.4, py = fy - TILE * .15 + Math.sin(ang) * dist * .6 - ease * TILE * .2;
+          const rr = TILE * (.4 + ltRnd(s.seed, q + 25) * .4) * (.4 + .6 * ease);
+          ctx.drawImage(sp.pc, px - rr, py - rr, rr * 2, rr * 2);
+        }
+        // 地面を走る衝撃と火花
+        ctx.globalAlpha = Math.max(0, 1 - p) * .9;
+        ctx.fillStyle = '#fff';
         ctx.beginPath();
-        ctx.arc(px, py, rr, 0, Math.PI * 2);
+        ctx.ellipse(cx, fy, TILE * 2.2 * ease, TILE * .05, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.globalAlpha = Math.max(0, 1 - p * 1.6) * .45;
-        ctx.fillStyle = s.c;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(px, py, rr * .8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // 地面を走る衝撃
-      ctx.globalAlpha = fade * .9;
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.ellipse(cx, fy, TILE * 2.2 * ease, TILE * .05, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // 飛び散る火花
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2;
-      for (let q = 0; q < 16; q++) {
-        const a = ltRnd(s.seed, q + 70) * Math.PI * 2, r0 = TILE * (.3 + ltRnd(s.seed, q + 90) * 1.6) * ease, l = TILE * .22;
-        ctx.globalAlpha = fade;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * r0, fy + Math.sin(a) * r0 * .7);
-        ctx.lineTo(cx + Math.cos(a) * (r0 + l), fy + Math.sin(a) * (r0 + l) * .7);
+        for (let q = 0; q < 10; q++) {
+          const a = ltRnd(s.seed, q + 70) * Math.PI * 2, r0 = TILE * (.3 + ltRnd(s.seed, q + 90) * 1.6) * ease, l = TILE * .22;
+          ctx.moveTo(cx + Math.cos(a) * r0, fy + Math.sin(a) * r0 * .7);
+          ctx.lineTo(cx + Math.cos(a) * (r0 + l), fy + Math.sin(a) * (r0 + l) * .7);
+        }
         ctx.stroke();
       }
-      ctx.shadowBlur = 0;
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎：根元に光る楕円、上に向かって細くなる炎の柱（2秒間・選んだ色）
+      // 残る炎：色ごとに作った炎の画像を、ゆらして2枚重ねるだけ（軽い）
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 200) * Math.min(1, (LT_FIRE - tf) / 500);
-      const fw = TILE * (1 + .04 * Math.sin(tf / 70 + s.seed)), fh = TILE * (2 + .12 * Math.sin(tf / 90 + s.seed)), sway = Math.sin(tf / 120 + s.seed) * TILE * .1;
-      const rx = TILE * .3, ry = TILE * .5, by = cy;
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.shadowBlur = 0;
-      const col = (wk, hk, a0, a1, a2) => {
-        const w = fw * wk, h = fh * hk, gr = ctx.createLinearGradient(0, by, 0, by - h);
-        gr.addColorStop(0, ltRgba(s.c, a0));
-        gr.addColorStop(.5, ltRgba(s.c, a1));
-        gr.addColorStop(1, ltRgba(s.c, a2));
-        ctx.fillStyle = gr;
-        ctx.beginPath();
-        ctx.moveTo(cx - w / 2, by);
-        ctx.bezierCurveTo(cx - w * .5, by - h * .45, cx - w * .14 + sway * .4, by - h * .8, cx + sway, by - h);
-        ctx.bezierCurveTo(cx + w * .14 + sway * .4, by - h * .8, cx + w * .5, by - h * .45, cx + w / 2, by);
-        ctx.quadraticCurveTo(cx, by + ry * .5, cx - w / 2, by);
-        ctx.closePath();
-        ctx.fill();
-      };
-      ctx.globalAlpha = inten;
-      col(1, 1, .95, .75, 0);
-      ctx.globalAlpha = inten * .6;
-      col(.55, .7, 1, .7, 0);
-      ctx.globalAlpha = inten;
-      ctx.fillStyle = ltRgba(s.c, .95);
-      ctx.beginPath();
-      ctx.ellipse(cx, by, rx * 1.28, ry * 1.18, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,250,235,.98)';
-      ctx.beginPath();
-      ctx.ellipse(cx, by, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const bottom = cy + TILE * .5 + TILE * .1;
+      for (let k = 0; k < 2; k++) {
+        const sy = 1 + .08 * Math.sin(tf / (80 + k * 37) + s.seed + k * 2), sx = 1 + .05 * Math.sin(tf / (95 + k * 29) + k);
+        const sw = Math.sin(tf / (130 + k * 50) + s.seed * 2 + k) * TILE * .06;
+        ctx.globalAlpha = inten * (k ? .55 : 1);
+        ctx.save();
+        ctx.translate(cx + sw, bottom);
+        ctx.scale(sx, sy);
+        ctx.drawImage(sp.fc, -sp.W / 2, -sp.H);
+        ctx.restore();
+      }
     }
   }
   ctx.restore();

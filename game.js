@@ -766,7 +766,7 @@ function renderEd() {
     ch.textContent = { sneak: '△（' + LN(cl) + '）：キャラの足元がこのマスより上なら画像が手前、下なら後ろに表示されます', player: '', oni: '青鬼の当たり判定：✕の場所は青鬼が通れません', start: '', ostart: '', goal: 'ゴール：プレイヤーがこのマスに入るとクリアになります', ice: '滑るマス：乗ると止まれるまで滑り続け、その間は操作できません', wp: 'ワープマス：同じ番号のタイルに乗ると、同じ番号の別のタイルへ移動します（3つ以上は番号順に巡回）。青鬼・石像もワープ。プレイ中は透明', dt: '死ぬマス：プレイ中は透明。プレイヤーが乗ると死亡します（編集中は赤く表示）', vn: '消えるマス：プレイ中は透明。青鬼がこのマスに入ると消えます（編集中は紫で表示）', sw: 'スイッチ：通れないマス。隣から1秒押し続けると、同じ番号の牢屋がすべて開閉します', jl: '牢屋：閉じている間は、プレイヤーも青鬼も通れません' }[colMode];
     const nm = document.createElement('div');
     nm.style.cssText = 'flex:1 0 100%;box-sizing:border-box;text-align:center;color:#8af;font:var(--fw-b) calc(34 * var(--u)) system-ui,sans-serif;margin-bottom:calc(18 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-    nm.textContent = { sneak: '前後を選ぶ', player: 'プレイヤーの当たり判定', oni: '青鬼の当たり判定', start: 'プレイヤーのスポーン位置', ostart: '青鬼のスポーン位置', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', dt: '死ぬマス', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
+    nm.textContent = { sneak: '前後を選ぶ', player: '当たり判定', oni: '当たり判定', start: 'スポーン位置を編集', ostart: 'スポーン位置', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', dt: '死ぬマス', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
     ed.appendChild(nm);
     if (colMode === 'sw')
       [['スイッチ', 'sw'], ['感圧板', 'pp']].forEach(([t, k]) => {
@@ -1146,7 +1146,8 @@ function renderEdMenuBody() {
   };
   if (edSub === 'player') {
     const r = col1('スタート位置');
-    r.appendChild(btn('スタート位置を編集', colMode === 'start', () => {
+    r.style.gap = 'calc(20 * var(--u))';
+    r.appendChild(btn('スポーン位置を編集', colMode === 'start', () => {
       colMode = 'start';
       ctool = START;
       sysMode = '';
@@ -1171,8 +1172,9 @@ function renderEdMenuBody() {
       setEdMenu(false);
     }));
     const ps = col1('プレイヤーの設定');
+    ps.style.gap = 'calc(20 * var(--u))';
     const pd = document.createElement('div');
-    pd.style.cssText = 'display:flex;flex-direction:column;gap:calc(16 * var(--u));width:100%';
+    pd.style.cssText = 'display:flex;flex-direction:column;gap:calc(20 * var(--u));width:100%';
     const stLbl = 'font:var(--fw-b) calc(18 * var(--u)) system-ui,sans-serif;color:#8af';
     const spS = stepper('速さ', () => pset.speed, v => {
       pset.speed = v;
@@ -6290,7 +6292,7 @@ function oniParams(wide) {
 }
 function oniSysMenu() {
   const d = document.createElement('div');
-  d.style.cssText = 'display:flex;flex-direction:column;gap:calc(16 * var(--u));width:100%';
+  d.style.cssText = 'display:flex;flex-direction:column;gap:calc(20 * var(--u));width:100%';
   const re = () => {
     renderEd();
     renderEdMenu();
@@ -6304,16 +6306,30 @@ function oniSysMenu() {
   };
   const row = () => {
     const r = document.createElement('div');
-    r.style.cssText = 'display:flex;gap:calc(16 * var(--u));width:100%';
+    r.style.cssText = 'display:flex;gap:calc(8 * var(--u));width:100%';
     return r;
   };
   const rowOf = (a, b) => {
     const r = document.createElement('div');
-    r.style.cssText = 'display:flex;gap:calc(16 * var(--u))';
+    r.style.cssText = 'display:flex;gap:calc(8 * var(--u))';
     a.style.cssText = 'flex:1 1 auto;text-align:left;padding:0 calc(12 * var(--u))';
     b.style.cssText = 'flex:none;width:52px;padding:0';
     r.append(a, b);
     return r;
+  };
+  const imgBtn = (nm, on, fn) => {
+    const b = tg('', on, fn);
+    const sp = document.createElement('span');
+    sp.style.cssText = 'display:block;max-width:100%;line-height:1.15';
+    sp.appendChild(document.createTextNode('＋画像を追加'));
+    if (nm) {
+      const sm = document.createElement('span');
+      sm.textContent = '（使用中：' + nm + '）';
+      sm.style.cssText = 'display:block;font-size:calc(13 * var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+      sp.appendChild(sm);
+    }
+    b.appendChild(sp);
+    return b;
   };
   const hd = t => {
     const h = document.createElement('div');
@@ -6334,12 +6350,12 @@ function oniSysMenu() {
     renderEd();
     setEdMenu(false);
   };
-  d.appendChild(tg('青鬼を追加', colMode === 'ostart', go('ostart', START)));
+  d.appendChild(tg('スポーン位置を編集', colMode === 'ostart', go('ostart', START)));
   d.appendChild(tg('当たり判定を編集', colMode === 'oni', go('oni', 1)));
   d.appendChild(tg('青鬼が消えるマスを編集', colMode === 'vn', go('vn', GOAL)));
   d.appendChild(hd('青鬼の画像'));
   {
-    const b = tg('＋画像を追加' + (oniSk ? '（使用中：' + oniSk.name + '）' : ''), !!oniSk, () => openList('oni'));
+    const b = imgBtn(oniSk && oniSk.name, !!oniSk, () => openList('oni'));
     d.appendChild(oniSk ? rowOf(b, tg('外す', false, () => {
       delOniImg();
       re();
@@ -6365,6 +6381,7 @@ function oniSysMenu() {
       saveOniCfg();
       re();
     });
+    b1.style.cssText = b2.style.cssText = 'flex:1 1 0;min-width:0';
     lr.append(b1, b2);
     d.appendChild(lr);
     if (oniLoop)
@@ -6387,6 +6404,7 @@ function oniSysMenu() {
       saveOniCfg();
       re();
     }));
+    [...mr.children].forEach(x => x.style.cssText = 'flex:1 1 0;min-width:0');
     d.appendChild(mr);
     if (oniMode === 1)
       d.appendChild(tg('矢印を編集', colMode === 'pat', go('pat', 1)));
@@ -6404,7 +6422,7 @@ function oniSysMenu() {
   if (dm.on) {
     d.appendChild(hd('弾幕の画像'));
     {
-      const b = tg('＋画像を追加' + (dmSk ? '（使用中：' + dmSk.name + '）' : ''), !!dmSk, () => openList('bullet'));
+      const b = imgBtn(dmSk && dmSk.name, !!dmSk, () => openList('bullet'));
       d.appendChild(dmSk ? rowOf(b, tg('外す', false, () => {
         dmSk = null;
         saveState();

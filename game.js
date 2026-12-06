@@ -5682,7 +5682,7 @@ function drawStrikes(camX, camY, marks) {
         // 落ちてくる雷：何度も折れ曲がりながら一気に落ちる（ほぼ白、ふちだけ選んだ色）
         const head = top + (fy - top) * Math.min(1, p / .18), colA = Math.max(0, 1 - p * 1.6);
         if (colA > 0) {
-          const seg = TILE * .75, fr = Math.floor(s.t / 60), pts = [];
+          const seg = TILE * .75, fr = Math.floor(s.t / 200), pts = [];
           for (let y = top, i = 0; y < head; y += seg, i++)
             pts.push([cx + (y + seg >= fy ? 0 : (ltRnd(s.seed + fr, i) - .5) * TILE * .8), y]);
           pts.push([cx, head]);
@@ -5696,15 +5696,15 @@ function drawStrikes(camX, camY, marks) {
           };
           ctx.lineJoin = 'miter';
           ctx.lineCap = 'round';
-          bolt(pts, 9, s.c, colA * .45);
-          bolt(pts, 6, sp.lite, colA * .8);
-          bolt(pts, 2.5, '#fff', colA);
+          bolt(pts, TILE * .4, s.c, colA * .45);
+          bolt(pts, TILE * .27, sp.lite, colA * .8);
+          bolt(pts, TILE * .12, '#fff', colA);
           if (pts.length > 4) {
             const k = 2 + Math.floor(ltRnd(s.seed + fr, 50) * (pts.length - 4)), br = [pts[k]];
             for (let j = 1; j <= 3; j++)
               br.push([pts[k][0] + (ltRnd(s.seed + fr, 60 + j) < .5 ? -1 : 1) * TILE * .35 * j + (ltRnd(s.seed + fr, 70 + j) - .5) * TILE * .3, pts[k][1] + TILE * .45 * j]);
-            bolt(br, 4, sp.lite, colA * .6);
-            bolt(br, 1.6, '#fff', colA * .9);
+            bolt(br, TILE * .2, sp.lite, colA * .6);
+            bolt(br, TILE * .08, '#fff', colA * .9);
           }
         }
         // 着弾の白い爆煙
@@ -5742,7 +5742,7 @@ function drawStrikes(camX, camY, marks) {
         ctx.moveTo(-w, -y0 - w);
         ctx.arc(0, -y0 - w, w, Math.PI, 0);
         ctx.lineTo(w, -y0 - h + w);
-        ctx.arc(0, -y0 - h + w, w, 0, Math.PI);
+        ctx.arc(0, -y0 - h + w, w, 0, Math.PI, true);
         ctx.closePath();
       };
       ctx.globalCompositeOperation = 'source-over';

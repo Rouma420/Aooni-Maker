@@ -42,7 +42,7 @@ let oniSk = null, dmSk = null;
 const bullets = [];
 let dmT = 0, dmV = 0, dmSnds = [];
 const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '', lt: false, ln: 8, lc: '#ff0', li: 1.5, lf: true, ls: '' };
-const LT_COLORS = ['#f00', '#fa0', '#ff0', '#0f0', '#0ff', '#00f', '#a0f', '#fff', '#000'];
+const LT_COLORS = ['#f00', '#fa0', '#ff0', '#0f0', '#0ff', '#00f', '#a0f', '#f0f', '#fff', '#000'];
 const LT_WARN = 1000, LT_FLASH = 800, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500, LT_TINT = .5;
 const strikes = [];
 const DM_LIFE = 10000;
@@ -5536,8 +5536,8 @@ function updateDm() {
       if (!cleared && boxHit({ l: s.tx * TILE + 6, r: (s.tx + 1) * TILE - 6, t: s.ty * TILE + 6, b: (s.ty + 1) * TILE - 6 }, pb))
         caught = true;
     }
-    if (!s.g.played && s.t >= LT_WARN) {
-      s.g.played = true;
+    if (!s.played && s.t >= LT_WARN) {
+      s.played = true;
       if (s.g.snd)
         playDmSnd(s.g.snd);
     }
@@ -5755,7 +5755,7 @@ function drawStrikes(camX, camY, marks) {
     const cx = s.tx * TILE + HALF, cy = s.ty * TILE + HALF, fy = cy + 6, sp = ltSprites(s.c);
     if (marks !== s.t < LT_WARN)
       continue;
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = s.c === '#000' ? 'source-over' : 'lighter';
     if (s.t < LT_WARN) {
       // 予告の跡：1枚のグラデーション（動きなし）
       ctx.globalAlpha = 1;
@@ -5764,7 +5764,7 @@ function drawStrikes(camX, camY, marks) {
     else {
       const p = (s.t - LT_WARN) / LT_FLASH;
       if (p < 1) {
-        const ease = 1 - Math.pow(1 - Math.min(1, p / .2), 3), top = camY - TILE;
+        const ease = 1 - Math.pow(1 - Math.min(1, p / .1), 3), top = camY - TILE;
         // 落ちてくる雷：まっすぐ一気に落ちる、やわらかい光（外側ほど薄く、中心は白）
         const head = top + (fy - top) * Math.min(1, p / .18), colA = Math.max(0, 1 - p * 1.6);
         if (colA > 0 && head > top) {

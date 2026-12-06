@@ -766,7 +766,7 @@ function renderEd() {
     ch.textContent = { sneak: '△（' + LN(cl) + '）：キャラの足元がこのマスより上なら画像が手前、下なら後ろに表示されます', player: '', oni: '青鬼の当たり判定：✕の場所は青鬼が通れません', start: '', ostart: '', goal: 'ゴール：プレイヤーがこのマスに入るとクリアになります', ice: '滑るマス：乗ると止まれるまで滑り続け、その間は操作できません', wp: 'ワープマス：同じ番号のタイルに乗ると、同じ番号の別のタイルへ移動します（3つ以上は番号順に巡回）。青鬼・石像もワープ。プレイ中は透明', dt: '死ぬタイル：プレイ中は透明。プレイヤーが乗ると死亡します（編集中は赤く表示）', vn: '消えるマス：プレイ中は透明。青鬼がこのマスに入ると消えます（編集中は紫で表示）', sw: 'スイッチ：通れないマス。隣から1秒押し続けると、同じ番号の牢屋がすべて開閉します', jl: '牢屋：閉じている間は、プレイヤーも青鬼も通れません' }[colMode];
     const nm = document.createElement('div');
     nm.style.cssText = 'flex:1 0 100%;box-sizing:border-box;text-align:center;color:#8af;font:var(--fw-b) calc(34 * var(--u)) system-ui,sans-serif;margin-bottom:calc(18 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-    nm.textContent = { sneak: '前後を選ぶ', player: 'プレイヤーの当たり判定', oni: '青鬼の当たり判定', start: 'プレイヤーの登場マス', ostart: '青鬼の登場マス', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', dt: '死ぬタイル', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
+    nm.textContent = { sneak: '前後を選ぶ', player: 'プレイヤーの当たり判定', oni: '青鬼の当たり判定', start: 'プレイヤーのスポーン位置', ostart: '青鬼のスポーン位置', goal: 'ゴール', ice: '滑るマス', wp: 'ワープマス', dt: '死ぬタイル', vn: '青鬼が消えるマス', sw: swKind === 'pp' ? '感圧板' : 'スイッチ', jl: '牢屋', st: '石像', pat: '青鬼の動き', jz: '牢屋の前後' }[colMode] || '';
     ed.appendChild(nm);
     if (colMode === 'sw')
       [['スイッチ', 'sw'], ['感圧板', 'pp']].forEach(([t, k]) => {
@@ -1030,7 +1030,7 @@ function renderEdMenuBody() {
   m.classList.toggle('top', edSub === '');
   const sec = t => {
     const d = document.createElement('div');
-    if (t && !['残り時間', 'ゴール', 'スイッチ', '感圧板', '石像', '牢屋', 'ワープマス', '滑るマス', '死ぬタイル', '消えるマス', 'スタート位置'].includes(t)) {
+    if (t && !['残り時間', 'ゴール', 'スイッチ', '感圧板', '石像', '牢屋', 'ワープマス', '滑るマス', '死ぬタイル', '消えるマス', 'スタート位置', 'プレイヤーの当たり判定', 'プレイヤーの設定'].includes(t)) {
       const h = document.createElement('div');
       h.className = 'mh';
       h.textContent = t;
@@ -1155,8 +1155,7 @@ function renderEdMenuBody() {
       renderEd();
       setEdMenu(false);
     }));
-    const pc = col1('プレイヤーの当たり判定');
-    pc.appendChild(btn('当たり判定を編集', colMode === 'player', () => {
+    r.appendChild(btn('当たり判定を編集', colMode === 'player', () => {
       colMode = 'player';
       ctool = 1;
       sysMode = '';
@@ -1167,14 +1166,19 @@ function renderEdMenuBody() {
     const ps = col1('プレイヤーの設定');
     const pd = document.createElement('div');
     pd.style.cssText = 'display:flex;flex-direction:column;gap:calc(8 * var(--u));width:100%';
-    pd.appendChild(stepper('速さ', () => pset.speed, v => {
+    const stLbl = 'font:var(--fw-b) calc(18 * var(--u)) system-ui,sans-serif;color:#8af';
+    const spS = stepper('速さ', () => pset.speed, v => {
       pset.speed = v;
       saveMap();
-    }, 1, 12, 1, true));
-    pd.appendChild(stepper('視野（横マス）', () => pset.view, v => {
+    }, 1, 16, 1, true);
+    spS.firstChild.style.cssText = stLbl;
+    pd.appendChild(spS);
+    const vwS = stepper('視野（横マス）', () => pset.view, v => {
       pset.view = v;
       saveMap();
-    }, 5, 40, 1, true));
+    }, 5, 31, 1, true);
+    vwS.firstChild.style.cssText = stLbl;
+    pd.appendChild(vwS);
     ps.appendChild(pd);
     ps.appendChild(btn('操作の上下左右反転：' + (pset.flip ? 'オン' : 'オフ'), pset.flip, () => {
       pset.flip = !pset.flip;
@@ -2327,7 +2331,7 @@ function applyMap(m) {
         v = Number(v);
         return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d;
       };
-      pset = { speed: Math.round(n(q.s, 1, 12, 4)), view: Math.round(n(q.v, 5, 40, 11)), flip: q.f === 1 || q.f === true };
+      pset = { speed: Math.round(n(q.s, 1, 16, 4)), view: Math.round(n(q.v, 5, 31, 11)), flip: q.f === 1 || q.f === true };
     }
     if (m.gset && typeof m.gset === 'object') {
       const q = m.gset, t = Number(q.t);
@@ -5557,7 +5561,7 @@ function updateDm() {
     s.t += STEP;
     if (!s.hit && s.t >= LT_WARN)
       s.hit = true;
-    if (s.t >= LT_WARN && s.t < LT_WARN + LT_HIT + (s.f ? LT_KILL : 0) && !cleared && boxHit({ l: s.tx * TILE + 6, r: (s.tx + 1) * TILE - 6, t: s.ty * TILE + 6, b: (s.ty + 1) * TILE - 6 }, pb))
+    if (s.t >= LT_WARN && s.t < LT_WARN + LT_HIT + (s.f ? LT_KILL : 0) && !cleared && boxHit({ l: s.tx * TILE, r: (s.tx + 1) * TILE, t: s.ty * TILE, b: (s.ty + 1) * TILE }, pb))
       caught = true;
     if (!s.played && s.t >= LT_WARN) {
       s.played = true;
@@ -5849,7 +5853,7 @@ function drawStrikes(camX, camY, marks) {
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
       // 残る炎（幅0.8マス・高さ2.4マス）：1秒かけて大きくなる。炎の絵は色ごとに1回だけ作って貼る
-      const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150) * Math.min(1, (LT_FIRE - tf) / 500);
+      const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150);
       const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = inten;

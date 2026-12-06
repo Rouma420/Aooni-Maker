@@ -5740,7 +5740,7 @@ function drawStrikes(camX, camY, marks) {
       const capsule = (w, h, y0) => {
         ctx.beginPath();
         ctx.moveTo(-w, -y0 - w);
-        ctx.arc(0, -y0 - w, w, Math.PI, 0);
+        ctx.arc(0, -y0 - w, w, Math.PI, 0, true);
         ctx.lineTo(w, -y0 - h + w);
         ctx.arc(0, -y0 - h + w, w, 0, Math.PI, true);
         ctx.closePath();
@@ -5758,11 +5758,21 @@ function drawStrikes(camX, camY, marks) {
       ctx.fillStyle = og;
       capsule(hw, fh, 0);
       ctx.fill();
+      // 境界をなめらかにするため、少しずつ小さい形を重ねて色を移り変わらせる
       ctx.fillStyle = sp.ring;
-      capsule(hw * .93, TILE * 1.9, TILE * .03);
-      ctx.fill();
-      ctx.fillStyle = 'rgb(255,252,240)';
-      capsule(hw * .76, TILE * 1.35, TILE * .06);
+      for (let k = 0; k < 4; k++) {
+        ctx.globalAlpha = inten * .45;
+        capsule(hw * (.95 - .12 * k / 3), TILE * (1.95 - .25 * k / 3), TILE * (.03 + .02 * k / 3));
+        ctx.fill();
+      }
+      ctx.fillStyle = '#fff';
+      for (let k = 0; k < 4; k++) {
+        ctx.globalAlpha = inten * .5;
+        capsule(hw * (.78 - .2 * k / 3), TILE * (1.4 - .2 * k / 3), TILE * (.06 + .04 * k / 3));
+        ctx.fill();
+      }
+      ctx.globalAlpha = inten;
+      capsule(hw * .5, TILE * 1.1, TILE * .1);
       ctx.fill();
       ctx.restore();
     }

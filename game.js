@@ -43,7 +43,7 @@ const bullets = [];
 let dmT = 0, dmV = 0, dmSnds = [];
 const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '', lt: false, ln: 8, lc: '#ff0', li: 1.5, lf: true, ls: '' };
 const LT_COLORS = ['#f00', '#fa0', '#ff0', '#0f0', '#0ff', '#00f', '#a0f', '#f0f', '#fff', '#000'];
-const LT_WARN = 1000, LT_FLASH = 800, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500, LT_TINT = .5, LT_FAN = 200;
+const LT_WARN = 1000, LT_FLASH = 800, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500, LT_HIT = 500, LT_TINT = .5, LT_FAN = 200;
 const strikes = [];
 const DM_LIFE = 10000;
 const player = { x: 0 * TILE + HALF, y: 0 * TILE + HALF, tx: 0, ty: 0, moving: false, face: 0, anim: 0 };
@@ -2840,7 +2840,7 @@ async function gimLoad() {
 }
 function gimCard(host, o, name, put) {
   const card = document.createElement('div');
-  card.style.cssText = 'display:flex;flex-direction:column;gap:calc(6 * var(--u));width:100%;padding:calc(6 * var(--u));border:1px solid #8af';
+  card.style.cssText = 'display:flex;flex-direction:column;gap:calc(6 * var(--u));width:100%';
   const tl = (t, fn) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -2899,7 +2899,7 @@ function gimCard(host, o, name, put) {
   const th = document.createElement(o ? 'img' : 'div');
   if (o)
     th.src = o.u;
-  th.style.cssText = 'flex:none;width:calc(84 * var(--u));height:calc(84 * var(--u));object-fit:contain;background:#222';
+  th.style.cssText = 'flex:none;width:calc(84 * var(--u));height:calc(84 * var(--u));object-fit:contain;background:#222;border:2px solid #fff;box-sizing:border-box';
   const rm = tl('削除', async () => {
     if (!(await confirmDel()))
       return;
@@ -5561,18 +5561,15 @@ function updateDm() {
   for (let i = strikes.length - 1; i >= 0; i--) {
     const s = strikes[i];
     s.t += STEP;
-    if (!s.hit && s.t >= LT_WARN) {
+    if (!s.hit && s.t >= LT_WARN)
       s.hit = true;
-      if (!cleared && boxHit({ l: s.tx * TILE + 6, r: (s.tx + 1) * TILE - 6, t: s.ty * TILE + 6, b: (s.ty + 1) * TILE - 6 }, pb))
-        caught = true;
-    }
+    if (s.t >= LT_WARN && s.t < LT_WARN + LT_HIT + (s.f ? LT_KILL : 0) && !cleared && boxHit({ l: s.tx * TILE + 6, r: (s.tx + 1) * TILE - 6, t: s.ty * TILE + 6, b: (s.ty + 1) * TILE - 6 }, pb))
+      caught = true;
     if (!s.played && s.t >= LT_WARN) {
       s.played = true;
       if (s.g.snd)
         playDmSnd(s.g.snd);
     }
-    if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_KILL && !cleared && boxHit({ l: s.tx * TILE + 6, r: (s.tx + 1) * TILE - 6, t: s.ty * TILE + 6, b: (s.ty + 1) * TILE - 6 }, pb))
-      caught = true;
     if (s.t >= LT_WARN + (s.f ? LT_FIRE : LT_FLASH))
       strikes.splice(i, 1);
   }

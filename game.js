@@ -5626,8 +5626,8 @@ function ltSprites(c) {
     cv.height = Math.ceil(h);
     return cv;
   };
-  // 1枚絵の炎：縦長でやわらかく、外側ほど半透明。下の1マスに白い芯
-  const W = Math.ceil(TILE * .95), H = Math.ceil(TILE * 1.5), fc = mk(W, H), fx = fc.getContext('2d');
+  // 左右対称の炎（幅1マス・高さ2.2マス）：縦長でやわらかく、外側ほど半透明。下の1マスに白い芯
+  const W = Math.ceil(TILE * 1.1), H = Math.ceil(TILE * 2.25), fc = mk(W, H), fx = fc.getContext('2d');
   const eli = (ex, ey, rx, ry, stops) => {
     fx.save();
     fx.translate(ex, ey);
@@ -5639,9 +5639,13 @@ function ltSprites(c) {
     fx.restore();
   };
   const body = ltMix(c, 0, .12), tip = ltMix(c, 0, .35);
-  eli(W / 2, H - TILE * .75, TILE * .34, TILE * .72, [[0, ltRgba2(body, .92)], [.5, ltRgba2(body, .8)], [.78, ltRgba2(body, .35)], [1, ltRgba2(body, 0)]]);
-  eli(W / 2, H - TILE * 1.15, TILE * .26, TILE * .36, [[0, ltRgba2(tip, .5)], [1, ltRgba2(tip, 0)]]);
-  eli(W / 2, H - TILE * .42, TILE * .27, TILE * .42, [[0, 'rgba(255,252,240,1)'], [.45, 'rgba(255,246,220,.85)'], [.75, ltRgba2(ltMix(c, 255, .4), .4)], [1, ltRgba2(ltMix(c, 255, .4), 0)]]);
+  eli(W / 2, H - TILE * 1.1, TILE * .52, TILE * 1.08, [[0, ltRgba2(body, .92)], [.5, ltRgba2(body, .8)], [.78, ltRgba2(body, .35)], [1, ltRgba2(body, 0)]]);
+  eli(W / 2, H - TILE * 1.75, TILE * .38, TILE * .55, [[0, ltRgba2(tip, .5)], [1, ltRgba2(tip, 0)]]);
+  eli(W / 2, H - TILE * .5, TILE * .4, TILE * .56, [[0, 'rgba(255,252,240,1)'], [.45, 'rgba(255,246,220,.85)'], [.75, ltRgba2(ltMix(c, 255, .4), .4)], [1, ltRgba2(ltMix(c, 255, .4), 0)]]);
+  // 下1.1マス（動かさない）と上側（ゆらす）に分ける
+  const lh = Math.ceil(TILE * 1.1), uh = H - lh, lc = mk(W, lh), uc = mk(W, uh);
+  lc.getContext('2d').drawImage(fc, 0, uh, W, lh, 0, 0, W, lh);
+  uc.getContext('2d').drawImage(fc, 0, 0, W, uh, 0, 0, W, uh);
   const P = 64, pc = document.createElement('canvas');
   pc.width = P;
   pc.height = P;
@@ -5652,7 +5656,7 @@ function ltSprites(c) {
   pg.addColorStop(1, 'rgba(0,0,0,0)');
   px2.fillStyle = pg;
   px2.fillRect(0, 0, P, P);
-  return ltCache[key] = { fc, pc, W, H };
+  return ltCache[key] = { lc, uc, pc, W, lh, uh };
 }
 function drawStrikes(camX, camY) {
   if (!strikes.length)
@@ -5728,11 +5732,22 @@ function drawStrikes(camX, camY) {
       }
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎：1枚絵を貼るだけ（動かない）
+      // 残る炎：下側は動かさず、上側だけ左右対称にゆらゆらさせる（画像を貼るだけで軽い）
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 200) * Math.min(1, (LT_FIRE - tf) / 500);
+      const bottom = cy + TILE * .5 + TILE * .02, splitY = bottom - sp.lh;
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = inten;
-      ctx.drawImage(sp.fc, cx - sp.W / 2, cy + TILE * .5 + TILE * .02 - sp.H);
+      ctx.drawImage(sp.lc, cx - sp.W / 2, splitY);
+      for (let k = 0; k < 2; k++) {
+        const sy = 1 + (k ? .1 : .08) * Math.sin(tf / (k ? 70 : 100) + s.seed + k * 1.7);
+        const sx = 1 + .04 * Math.sin(tf / (k ? 110 : 140) + s.seed * 2 + k);
+        ctx.globalAlpha = inten * (k ? .45 : 1);
+        ctx.save();
+        ctx.translate(cx, splitY);
+        ctx.scale(sx, sy);
+        ctx.drawImage(sp.uc, -sp.W / 2, -sp.uh);
+        ctx.restore();
+      }
     }
   }
   ctx.restore();

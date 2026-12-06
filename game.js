@@ -5617,7 +5617,7 @@ function ltSprites(c) {
   const key = c + TILE;
   if (ltCache[key])
     return ltCache[key];
-  const W = Math.ceil(TILE * 1.5), H = Math.ceil(TILE * 2.7);
+  const W = Math.ceil(TILE * 1.5), H = Math.ceil(TILE * 2.1);
   const fc = document.createElement('canvas');
   fc.width = W;
   fc.height = H;
@@ -5632,17 +5632,16 @@ function ltSprites(c) {
     x.fillStyle = gr;
     x.fillRect(px - r, py - r, r * 2, r * 2);
   };
-  const baseY = H - TILE * .55, span = H - TILE * 1.0;
-  for (let i = 0; i < 110; i++) {
-    const h = Math.pow(ltRnd(3, i), 1.5);
-    const py = baseY - h * span, spread = TILE * .5 * (1 - h * .7);
-    const px = W / 2 + (ltRnd(5, i + 200) - .5) * 2 * spread;
-    const r = TILE * (.36 * (1 - h * .75) + .1) * (.6 + ltRnd(8, i + 400) * .8);
-    const col = h < .2 ? white : h < .55 ? mid : dark;
-    blob(px, py, r, col, .2 * (1 - h * .6));
+  // 下1マスは白く明るい芯、その上はオレンジのやわらかい炎が先細りに伸びる
+  const cxm = W / 2, coreY = H - TILE * .55;
+  for (let i = 0; i < 16; i++) {
+    const h = i / 15, col = ltMix(c, 0, .1 + .3 * h);
+    blob(cxm, coreY - h * TILE * 1.15, TILE * (.52 - .3 * h), col, .38 * (1 - h * .75));
   }
-  blob(W / 2, baseY + TILE * .05, TILE * .45, white, .75);
-  blob(W / 2, baseY - TILE * .15, TILE * .3, white, .6);
+  blob(cxm, coreY - TILE * .05, TILE * .72, mid, .55);
+  blob(cxm, coreY, TILE * .6, white, .85);
+  blob(cxm, coreY + TILE * .03, TILE * .42, white, .9);
+  blob(cxm, coreY - TILE * .12, TILE * .3, [255, 255, 255], .8);
   const P = 64, pc = document.createElement('canvas');
   pc.width = P;
   pc.height = P;
@@ -5730,7 +5729,7 @@ function drawStrikes(camX, camY) {
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
       // 残る炎：色ごとに作った炎の画像を、ゆらして2枚重ねるだけ（軽い）
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 200) * Math.min(1, (LT_FIRE - tf) / 500);
-      const bottom = cy + TILE * .5 + TILE * .1;
+      const bottom = cy + TILE * .5 + TILE * .05;
       for (let k = 0; k < 2; k++) {
         const sy = 1 + .08 * Math.sin(tf / (80 + k * 37) + s.seed + k * 2), sx = 1 + .05 * Math.sin(tf / (95 + k * 29) + k);
         const sw = Math.sin(tf / (130 + k * 50) + s.seed * 2 + k) * TILE * .06;

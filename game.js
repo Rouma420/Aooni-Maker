@@ -5626,33 +5626,28 @@ function ltSprites(c) {
     cv.height = Math.ceil(h);
     return cv;
   };
-  // 炎（幅1マス・高さ2.2マス）：半透明をやめ、はっきり見える形。先がとがり、下1マスに白い芯
+  // 炎（幅1マス・高さ2.2マス）：全体が同じ白っぽい色で、外側だけ選んだ色の半透明
   const W = Math.ceil(TILE * 1.1), H = Math.ceil(TILE * 2.25), fc = mk(W, H), fx = fc.getContext('2d');
-  const fcx = W / 2, hw = TILE * .5, fb = H - TILE * .03, mid = fb - TILE * .5, tipY = fb - TILE * 2.17;
-  fx.beginPath();
-  fx.moveTo(fcx - hw, mid);
-  fx.bezierCurveTo(fcx - hw, mid - TILE * .8, fcx - hw * .5, mid - TILE * 1.2, fcx, tipY);
-  fx.bezierCurveTo(fcx + hw * .5, mid - TILE * 1.2, fcx + hw, mid - TILE * .8, fcx + hw, mid);
-  fx.ellipse(fcx, mid, hw, TILE * .5, 0, 0, Math.PI);
-  fx.closePath();
-  const fg = fx.createLinearGradient(0, tipY, 0, fb);
-  fg.addColorStop(0, ltRgba2(ltMix(c, 0, .5), 1));
-  fg.addColorStop(.45, ltRgba2(ltMix(c, 0, .22), 1));
-  fg.addColorStop(.75, ltRgba2(ltMix(c, 255, .1), 1));
-  fg.addColorStop(1, ltRgba2(ltMix(c, 0, .1), 1));
-  fx.fillStyle = fg;
+  const fcx = W / 2, fb = H - TILE * .03;
+  const shape = () => {
+    const hw = TILE * .5, mid = fb - TILE * .5, tipY = fb - TILE * 2.17;
+    fx.beginPath();
+    fx.moveTo(fcx - hw, mid);
+    fx.bezierCurveTo(fcx - hw, mid - TILE * .8, fcx - hw * .5, mid - TILE * 1.2, fcx, tipY);
+    fx.bezierCurveTo(fcx + hw * .5, mid - TILE * 1.2, fcx + hw, mid - TILE * .8, fcx + hw, mid);
+    fx.ellipse(fcx, mid, hw, TILE * .5, 0, 0, Math.PI);
+    fx.closePath();
+  };
+  shape();
+  fx.fillStyle = ltRgba(c, .5);
   fx.fill();
   fx.save();
-  fx.clip();
-  fx.translate(fcx, mid);
-  fx.scale(1, 1.1);
-  const cg = fx.createRadialGradient(0, 0, 0, 0, 0, TILE * .46);
-  cg.addColorStop(0, 'rgba(255,252,240,1)');
-  cg.addColorStop(.5, 'rgba(255,246,220,.95)');
-  cg.addColorStop(.8, ltRgba2(ltMix(c, 255, .45), .8));
-  cg.addColorStop(1, ltRgba2(ltMix(c, 255, .45), 0));
-  fx.fillStyle = cg;
-  fx.fillRect(-TILE * .5, -TILE * .5, TILE, TILE);
+  fx.translate(fcx, fb);
+  fx.scale(.82, .95);
+  fx.translate(-fcx, -fb);
+  shape();
+  fx.fillStyle = 'rgba(255,252,240,1)';
+  fx.fill();
   fx.restore();
   // 下1.1マス（動かさない）と上側（ゆらす）に分ける
   const lh = Math.ceil(TILE * 1.1), uh = H - lh, lc = mk(W, lh), uc = mk(W, uh + 2);
@@ -5744,16 +5739,18 @@ function drawStrikes(camX, camY) {
       }
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎：下側は動かさず、上側だけゆらゆらさせる（画像を貼るだけで軽い）
-      const tf = s.t - LT_WARN, inten = Math.min(1, tf / 200) * Math.min(1, (LT_FIRE - tf) / 500);
-      const bottom = cy + TILE * .5 + TILE * .02, splitY = bottom - sp.lh;
+      // 残る炎：1秒かけて段々大きくなる。下側は動かさず、上側だけゆらゆらさせる
+      const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150) * Math.min(1, (LT_FIRE - tf) / 500);
+      const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
+      const bottom = cy + TILE * .5 + TILE * .02;
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = inten;
-      ctx.drawImage(sp.lc, cx - sp.W / 2, splitY);
-      // 上側だけ、横にも縦にもゆらゆら（根元は固定）
-      const sy = 1 + .07 * Math.sin(tf / 95 + s.seed * 3), sh = .09 * Math.sin(tf / 150 + s.seed) + .05 * Math.sin(tf / 83 + s.seed * 2);
       ctx.save();
-      ctx.translate(cx, splitY);
+      ctx.translate(cx, bottom);
+      ctx.scale(gk, gk);
+      ctx.drawImage(sp.lc, -sp.W / 2, -sp.lh);
+      const sy = 1 + .07 * Math.sin(tf / 95 + s.seed * 3), sh = .09 * Math.sin(tf / 150 + s.seed) + .05 * Math.sin(tf / 83 + s.seed * 2);
+      ctx.translate(0, -sp.lh);
       ctx.transform(1, 0, sh, sy, 0, 0);
       ctx.drawImage(sp.uc, -sp.W / 2, -sp.uh);
       ctx.restore();

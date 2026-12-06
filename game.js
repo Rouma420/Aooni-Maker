@@ -43,7 +43,7 @@ const bullets = [];
 let dmT = 0, dmV = 0, dmSnds = [];
 const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '', lt: false, ln: 8, lc: '#ff0', li: 1.5, lf: true, ls: '' };
 const LT_COLORS = ['#f00', '#fa0', '#ff0', '#0f0', '#0ff', '#00f', '#a0f', '#f0f', '#fff', '#000'];
-const LT_WARN = 1000, LT_FLASH = 800, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500, LT_TINT = .5;
+const LT_WARN = 1000, LT_FLASH = 800, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500, LT_TINT = .5, LT_FAN = 200;
 const strikes = [];
 const DM_LIFE = 10000;
 const player = { x: 0 * TILE + HALF, y: 0 * TILE + HALF, tx: 0, ty: 0, moving: false, face: 0, anim: 0 };
@@ -2854,7 +2854,12 @@ function gimCard(host, o, name, put) {
       const l = document.createElement('label');
       l.className = 'tl';
       l.style.cssText += ';display:flex;align-items:center;justify-content:center;position:relative;text-align:center';
-      l.textContent = t;
+      if (t === '画像を追加') {
+        l.innerHTML = '<svg width="38" height="38" viewBox="0 0 38 38" style="margin-right:calc(8 * var(--u));flex:none"><path d="M19 4v30M4 19h30" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
+        l.appendChild(document.createTextNode(t));
+      }
+      else
+        l.textContent = t;
       const inp = document.createElement('input');
       inp.type = 'file';
       inp.accept = 'image/*';
@@ -2876,6 +2881,12 @@ function gimCard(host, o, name, put) {
         }
       };
       l.appendChild(inp);
+      l.addEventListener('click', e => {
+        if (e.target === inp)
+          return;
+        e.preventDefault();
+        inp.click();
+      });
       return l;
     };
   };
@@ -2884,14 +2895,11 @@ function gimCard(host, o, name, put) {
     renderGim();
   };
   const r1 = document.createElement('div');
-  r1.style.cssText = 'display:flex;gap:calc(6 * var(--u));align-items:stretch';
+  r1.style.cssText = 'display:flex;gap:calc(8 * var(--u));align-items:center';
   const th = document.createElement(o ? 'img' : 'div');
   if (o)
     th.src = o.u;
-  th.style.cssText = 'flex:none;width:calc(44 * var(--u));height:calc(44 * var(--u));object-fit:contain;background:#222';
-  const ni = document.createElement('div');
-  ni.textContent = name;
-  ni.style.cssText = 'flex:1 1 auto;min-width:0;height:calc(44 * var(--u));line-height:calc(40 * var(--u));padding:0 calc(12 * var(--u));background:#000;color:#fff;border:2px solid #8af;border-radius:calc(22 * var(--u));font:calc(15 * var(--u)) system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis';
+  th.style.cssText = 'flex:none;width:calc(84 * var(--u));height:calc(84 * var(--u));object-fit:contain;background:#222';
   const rm = tl('削除', async () => {
     if (!(await confirmDel()))
       return;
@@ -2899,18 +2907,30 @@ function gimCard(host, o, name, put) {
     done();
   });
   rm.classList.add('dl');
-  rm.style.cssText += ';flex:none;width:calc(60 * var(--u));padding:0';
+  rm.style.cssText += ';flex:none;padding:0 calc(20 * var(--u))';
   if (!o) {
     rm.disabled = true;
     rm.style.opacity = .35;
   }
+  const pick = tl('前後を選ぶ', () => {
+    if (o)
+      jPick(o.u, o.z, z => {
+        o.z = z;
+        done();
+      }, !!o.g);
+  });
+  pick.style.cssText += ';flex:1 1 0;min-width:0';
+  if (!o) {
+    pick.disabled = true;
+    pick.style.opacity = .35;
+  }
   r1.appendChild(th);
-  r1.appendChild(ni);
+  r1.appendChild(pick);
   r1.appendChild(rm);
   const r2 = document.createElement('div');
-  r2.style.cssText = 'display:flex;gap:calc(6 * var(--u));flex-wrap:wrap';
+  r2.style.cssText = 'display:flex;gap:calc(6 * var(--u))';
   if (o) {
-    r2.appendChild(fl('画像変更')(u => {
+    const ch = fl('画像変更')(u => {
       jPick(u, o.g ? o.z : [], z => {
         o.u = u;
         o.z = z;
@@ -2920,28 +2940,29 @@ function gimCard(host, o, name, put) {
         o.el = im;
         done();
       }, true);
-    }));
+    });
+    ch.style.flex = '1 1 0';
+    r2.appendChild(ch);
     if (!o.el.complete)
       o.el.addEventListener('load', () => renderGim(), { once: true });
-    r2.appendChild(tl('前後を選ぶ', () => jPick(o.u, o.z, z => {
-      o.z = z;
-      done();
-    }, !!o.g)));
   }
   else {
-    r2.appendChild(fl('画像を追加')(u => {
+    const ad = fl('画像を追加')(u => {
       jPick(u, [], z => {
         const im = new Image();
         im.src = u;
         put({ n: name, u, g: true, z, el: im });
         done();
       }, true);
-    }));
-    const d = tl('前後を選ぶ', () => {
     });
-    d.disabled = true;
-    d.style.opacity = .35;
-    r2.appendChild(d);
+    ad.style.flex = '1 1 0';
+    r2.appendChild(ad);
+  }
+  if (JNAMES.includes(name)) {
+    const nm = document.createElement('div');
+    nm.textContent = name;
+    nm.style.cssText = 'color:#8af;font:calc(14 * var(--u)) system-ui,sans-serif';
+    card.appendChild(nm);
   }
   card.appendChild(r1);
   card.appendChild(r2);
@@ -4342,6 +4363,15 @@ function select(i) {
   skin = s ? s.img : null;
   sheet = s ? s.sheet : null;
   renderList();
+}
+{
+  const fileLb = $('file').parentNode;
+  fileLb.addEventListener('click', e => {
+    if (e.target === $('file'))
+      return;
+    e.preventDefault();
+    $('file').click();
+  });
 }
 $('file').onchange = e => {
   const f = e.target.files[0];
@@ -5764,7 +5794,7 @@ function drawStrikes(camX, camY, marks) {
     else {
       const p = (s.t - LT_WARN) / LT_FLASH;
       if (p < 1) {
-        const ease = 1 - Math.pow(1 - Math.min(1, p / .1), 3), top = camY - TILE;
+        const fanP = Math.min(1, (s.t - LT_WARN) / LT_FAN), ease = 1 - Math.pow(1 - fanP, 3), top = camY - TILE;
         // 落ちてくる雷：まっすぐ一気に落ちる、やわらかい光（外側ほど薄く、中心は白）
         const head = top + (fy - top) * Math.min(1, p / .18), colA = Math.max(0, 1 - p * 1.6);
         if (colA > 0 && head > top) {
@@ -5777,18 +5807,18 @@ function drawStrikes(camX, camY, marks) {
         ctx.drawImage(sp.bm, cx - bwid / 2, top, bwid, fy - top);
         // 着弾の白い閃光
         const fw2 = TILE * (1.4 + 1.2 * ease);
-        ctx.globalAlpha = Math.max(0, 1 - p * 2.6);
+        ctx.globalAlpha = Math.max(0, 1 - fanP);
         ctx.drawImage(sp.pc, cx - fw2 / 2, fy - fw2 * .4, fw2, fw2 * .8);
         // 着弾点から放射状に弾ける、細くギザギザした電気のすじ（約0.07秒ごとに形が変わる）
-        const fr2 = Math.floor(s.t / 70), fa = Math.max(0, 1 - p);
+        const fr2 = Math.floor(s.t / 70), fa = Math.max(0, 1 - fanP);
         ctx.globalAlpha = fa * .2;
-        for (let q = 0; q < 5; q++) {
+        for (let q = 0; q < 5 && fanP < 1; q++) {
           const hx = cx + (ltRnd(s.seed, q + 120) - .5) * TILE * 2.4 * ease, hy = fy - TILE * (.3 + ltRnd(s.seed, q + 130) * 1.4) * ease, hr = TILE * (.8 + ltRnd(s.seed, q + 140) * .8) * ease;
           ctx.drawImage(sp.pc, hx - hr, hy - hr * .8, hr * 2, hr * 1.6);
         }
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        for (let ps = 0; ps < 2; ps++) {
+        for (let ps = 0; ps < 2 && fanP < 1; ps++) {
           ctx.beginPath();
           for (let q = 0; q < 26; q++) {
             const ang = -Math.PI * (.03 + .94 * ltRnd(s.seed + fr2, q)), len = TILE * (.7 + ltRnd(s.seed + fr2, q + 30) * 1.9) * ease;
@@ -5808,15 +5838,16 @@ function drawStrikes(camX, camY, marks) {
           ctx.stroke();
         }
         // 地面を走る衝撃と火花
-        ctx.globalAlpha = Math.max(0, 1 - p) * .9;
+        ctx.globalAlpha = Math.max(0, 1 - fanP) * .9;
         ctx.fillStyle = '#fff';
         ctx.beginPath();
-        ctx.ellipse(cx, fy, TILE * 2.2 * ease, TILE * .05, 0, 0, Math.PI * 2);
+        if (fanP < 1)
+          ctx.ellipse(cx, fy, TILE * 2.2 * ease, TILE * .05, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        for (let q = 0; q < 18; q++) {
+        for (let q = 0; q < 18 && fanP < 1; q++) {
           const a = -Math.PI * (-.05 + 1.1 * ltRnd(s.seed, q + 70)), r0 = TILE * (.8 + ltRnd(s.seed, q + 90) * 1.8) * ease, l = TILE * (.15 + ltRnd(s.seed, q + 100) * .2);
           const sx = cx + Math.cos(a) * r0, sy = fy + Math.sin(a) * r0;
           ctx.moveTo(sx, sy);

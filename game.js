@@ -43,7 +43,7 @@ const bullets = [];
 let dmT = 0, dmV = 0, dmSnds = [];
 const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '', lt: false, ln: 8, lc: '#ff0', li: 1.5, lf: true };
 const LT_COLORS = ['#ff0', '#fa0', '#0ff', '#a0f', '#f0a', '#fff', '#0f0'];
-const LT_WARN = 1000, LT_FLASH = 800, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500;
+const LT_WARN = 1000, LT_FLASH = 800, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500, LT_TINT = .5;
 const strikes = [];
 const DM_LIFE = 10000;
 const player = { x: 0 * TILE + HALF, y: 0 * TILE + HALF, tx: 0, ty: 0, moving: false, face: 0, anim: 0 };
@@ -5650,7 +5650,7 @@ function ltSprites(c) {
   const FW = Math.ceil(TILE * .9), FH = Math.ceil(TILE * 2.45), fcv = document.createElement('canvas');
   fcv.width = FW;
   fcv.height = FH;
-  const fx = fcv.getContext('2d'), fhh = TILE * 2.4, fym = -TILE * .5, fhw = TILE * .4, yel = ltMix(c, 255, .4), ora = ltRgb(c);
+  const fx = fcv.getContext('2d'), fhh = TILE * 2.4, fym = -TILE * .5, fhw = TILE * .4, yel = ltMix(c, 255, LT_TINT), ora = ltRgb(c);
   fx.translate(FW / 2, FH - TILE * .02);
   fx.beginPath();
   fx.moveTo(-fhw, fym);
@@ -5683,7 +5683,7 @@ function ltSprites(c) {
   const bm = document.createElement('canvas');
   bm.width = 32;
   bm.height = 128;
-  const bx2 = bm.getContext('2d'), bgr = bx2.createLinearGradient(0, 0, 32, 0), bl = ltMix(c, 255, .8);
+  const bx2 = bm.getContext('2d'), bgr = bx2.createLinearGradient(0, 0, 32, 0), bl = ltMix(c, 255, LT_TINT);
   bgr.addColorStop(0, ltRgba2(bl, 0));
   bgr.addColorStop(.3, ltRgba2(bl, .7));
   bgr.addColorStop(.5, 'rgba(255,255,255,.95)');
@@ -5698,8 +5698,8 @@ function ltSprites(c) {
   bvg.addColorStop(1, 'rgba(0,0,0,1)');
   bx2.fillStyle = bvg;
   bx2.fillRect(0, 0, 32, 128);
-  const lt = ltMix(c, 255, .78);
-  return ltCache[key] = { pc, bm, fl: fcv, FW, FH, sm: sc, ring: ltRgba2(ltMix(c, 255, .4), 1), body: ltRgb(c), lite: 'rgb(' + lt[0] + ',' + lt[1] + ',' + lt[2] + ')' };
+  const lt = ltMix(c, 255, LT_TINT);
+  return ltCache[key] = { pc, bm, fl: fcv, FW, FH, sm: sc, ring: ltRgba2(ltMix(c, 255, LT_TINT), 1), body: ltRgb(c), lite: 'rgb(' + lt[0] + ',' + lt[1] + ',' + lt[2] + ')' };
 }
 function drawStrikes(camX, camY, marks) {
   if (!strikes.length)
@@ -5720,6 +5720,7 @@ function drawStrikes(camX, camY, marks) {
       ltPill(cx, fy, TILE * .6, TILE * .3);
       ctx.fill();
       ctx.globalAlpha = .85;
+      ctx.fillStyle = sp.lite;
       ltPill(cx, fy, TILE * .46, TILE * .22);
       ctx.fill();
       ctx.globalAlpha = .6;
@@ -5731,20 +5732,24 @@ function drawStrikes(camX, camY, marks) {
       const p = (s.t - LT_WARN) / LT_FLASH;
       if (p < 1) {
         const ease = 1 - Math.pow(1 - Math.min(1, p / .5), 3), top = camY - TILE;
-        // 落ちてくる雷：やわらかい光の柱（折れ曲がらない）。ゆらゆら波打ち、根元から先に細く消えていく
-        const head = top + (fy - top) * Math.min(1, p / .18), tail = top + (fy - top) * Math.min(1, Math.max(0, (p - .3) / .6));
-        if (head > tail + 1) {
-          const bw = TILE * (1 - .5 * p), n = Math.max(1, Math.ceil((head - tail) / (TILE * .4))), bA = Math.max(0, 1 - Math.max(0, p - .5) * 2);
-          for (let l = 0; l < 2; l++) {
-            ctx.globalAlpha = bA * (l ? .5 : .9);
-            for (let i = 0; i < n; i++) {
-              const y0 = tail + (head - tail) * i / n, y1 = tail + (head - tail) * (i + 1) / n;
-              const wob = Math.sin(y0 / (TILE * .9) + s.t / 90 + l * 2.2 + s.seed) * TILE * .07;
-              const sy = (y0 - top) / (fy - top) * 128, sh = Math.max(1, (y1 - y0) / (fy - top) * 128);
-              ctx.drawImage(sp.bm, 0, sy, 32, Math.min(sh, 128 - sy), cx - bw * (l ? .8 : 1) / 2 + wob, y0, bw * (l ? .8 : 1), y1 - y0 + 1);
-            }
-          }
+        // 落ちてくる雷：まっすぐ一気に落ちる、やわらかい光（外側ほど薄く、中心は白）
+        const head = top + (fy - top) * Math.min(1, p / .18), colA = Math.max(0, 1 - p * 1.6);
+        if (colA > 0 && head > top) {
+          ctx.lineCap = 'round';
+          [[.9, s.c, .16], [.7, s.c, .24], [.5, sp.lite, .4], [.32, sp.lite, .65], [.16, '#fff', 1]].forEach(L => {
+            ctx.beginPath();
+            ctx.moveTo(cx, top);
+            ctx.lineTo(cx, head);
+            ctx.lineWidth = TILE * L[0];
+            ctx.strokeStyle = L[1];
+            ctx.globalAlpha = colA * L[2];
+            ctx.stroke();
+          });
         }
+        // 着弾後も残る、やわらかい光の柱（だんだん細く薄く）
+        const bwid = TILE * (1.0 - .55 * p);
+        ctx.globalAlpha = Math.max(0, 1 - p * 1.1) * .8;
+        ctx.drawImage(sp.bm, cx - bwid / 2, top, bwid, fy - top);
         // 着弾の白い閃光
         const fw2 = TILE * (1.4 + 1.2 * ease);
         ctx.globalAlpha = Math.max(0, 1 - p * 2.6);

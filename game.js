@@ -841,7 +841,7 @@ function renderEd() {
       if (colMode === 'sneak' || colMode === 'jz')
         b.style.color = n === '↓' ? '#f00' : '#00f';
       else if (n === '○' || (n === '✕' && colMode !== 'start' && colMode !== 'ostart' && colMode !== 'goal' && colMode !== 'sw' && colMode !== 'jl' && colMode !== 'st' && colMode !== 'ice' && colMode !== 'dt' && colMode !== 'vn' && colMode !== 'wp'))
-        b.style.color = n === '○' ? '#00f' : (colMode === 'oni' ? '#00f' : '#f00');
+        b.style.color = n === '○' ? '#00f' : '#f00';
       bot.appendChild(b);
     });
   }
@@ -3450,26 +3450,25 @@ function drawEditor() {
   const sV = colMode === 'sneak' || showCol, pV = colMode === 'player' || showPcol, oV = colMode === 'oni' || showOcol;
   if (sV || pV || oV || colMode === 'start' || colMode === 'ostart' || colMode === 'jz') {
     const T = TILE, h = T / 2;
+    // ギミック編集と同じ見た目：半透明の塗り＋同色の縁どり
+    const ovc = (x, y, col, al) => {
+      ctx.globalAlpha = al;
+      ctx.fillStyle = col;
+      ctx.fillRect(x * T, y * T, T, T);
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'miter';
+      ctx.strokeStyle = col;
+      ctx.strokeRect(x * T + 1.5, y * T + 1.5, T - 3, T - 3);
+    };
     if (sV)
-      eachIn(tri[cl - 1], r, (x, y) => {
-        ctx.fillStyle = 'rgba(127,156,245,.35)';
-        ctx.fillRect(x * T, y * T, T, T);
-      });
+      eachIn(tri[cl - 1], r, (x, y) => ovc(x, y, '#00f', .5));
     if (colMode === 'jz')
-      eachIn(jz, r, (x, y) => {
-        ctx.fillStyle = 'rgba(127,156,245,.35)';
-        ctx.fillRect(x * T, y * T, T, T);
-      });
+      eachIn(jz, r, (x, y) => ovc(x, y, '#00f', .5));
     if (pV)
-      eachIn(pcol, r, (x, y) => {
-        ctx.fillStyle = colMode === 'player' ? 'rgba(0,0,0,.7)' : 'rgba(0,0,0,.45)';
-        ctx.fillRect(x * T, y * T, T, T);
-      });
+      eachIn(pcol, r, (x, y) => ovc(x, y, '#f00', colMode === 'player' ? .5 : .3));
     if (oV)
-      eachIn(ocol, r, (x, y) => {
-        ctx.fillStyle = colMode === 'oni' ? 'rgba(0,0,0,.7)' : 'rgba(0,0,0,.45)';
-        ctx.fillRect(x * T, y * T, T, T);
-      });
+      eachIn(ocol, r, (x, y) => ovc(x, y, '#f00', colMode === 'oni' ? .5 : .3));
     if (z >= .4 && ok) {
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
@@ -3497,6 +3496,10 @@ function drawEditor() {
       if (colMode && colMode !== 'start' && colMode !== 'ostart' && colMode !== 'goal' && colMode !== 'sw' && colMode !== 'jl' && colMode !== 'st' && colMode !== 'jz' && colMode !== 'ice' && colMode !== 'dt' && colMode !== 'vn' && colMode !== 'wp') {
         const sn = colMode === 'sneak';
         const E = colMode === 'start' ? starts : colMode === 'sneak' ? tri[cl - 1] : colMode === 'player' ? pcol : ocol;
+        for (let y = r.y0; y <= r.y1; y++)
+          for (let x = r.x0; x <= r.x1; x++)
+            if (!E.has(ckey(x, y)))
+              ovc(x, y, sn ? '#f00' : '#00f', .5);
         ctx.beginPath();
         for (let y = r.y0; y <= r.y1; y++)
           for (let x = r.x0; x <= r.x1; x++) {
@@ -3515,7 +3518,7 @@ function drawEditor() {
         ctx.stroke();
       }
       if (oV)
-        cross(ocol, T * .22, '#00f', 5);
+        cross(ocol, T * .22, '#f00', 5);
       if (pV)
         cross(pcol, T * .22, '#f00', 5);
       if (sV) {
@@ -3528,6 +3531,11 @@ function drawEditor() {
         ctx.stroke();
       }
       if (colMode === 'jz') {
+        eachIn(jls, r, (x, y, key) => {
+          if (!jz.has(key))
+            ovc(x, y, '#f00', .5);
+        });
+        eachIn(jz, r, (x, y) => ovc(x, y, '#00f', .5));
         ctx.beginPath();
         eachIn(jls, r, (x, y, key) => {
           if (!jz.has(key))

@@ -5733,47 +5733,54 @@ function drawStrikes(camX, camY, marks) {
       }
     }
     if (s.f && s.t >= LT_WARN && s.t < LT_WARN + LT_FIRE) {
-      // 残る炎（幅0.8マス・高さ2.4マス）：オレンジの体は上ほど半透明、中に黄色の輪と白い芯
+      // 残る炎（幅0.8マス・高さ2.4マス）：先がとがった形。上ほど透明になり、色も オレンジ→黄色→白 となめらかに変わる
       const tf = s.t - LT_WARN, inten = Math.min(1, tf / 150) * Math.min(1, (LT_FIRE - tf) / 500);
       const gk = Math.max(.04, 1 - Math.pow(1 - Math.min(1, tf / 1000), 2));
-      const hw = TILE * .4, fh = TILE * 2.4, bc = sp.body;
-      const capsule = (w, h, y0) => {
+      const hw = TILE * .4, fh = TILE * 2.4, ym = -TILE * .5, bc = sp.body, yc = ltMix(s.c, 255, .4);
+      const flame = (kx, ky) => {
+        ctx.save();
+        ctx.scale(kx, ky);
         ctx.beginPath();
-        ctx.moveTo(-w, -y0 - w);
-        ctx.arc(0, -y0 - w, w, Math.PI, 0, true);
-        ctx.lineTo(w, -y0 - h + w);
-        ctx.arc(0, -y0 - h + w, w, 0, Math.PI, true);
+        ctx.moveTo(-hw, ym);
+        ctx.bezierCurveTo(-hw, ym - TILE * .9, -hw * .45, ym - TILE * 1.35, 0, -fh);
+        ctx.bezierCurveTo(hw * .45, ym - TILE * 1.35, hw, ym - TILE * .9, hw, ym);
+        ctx.ellipse(0, ym, hw, TILE * .5, 0, 0, Math.PI);
         ctx.closePath();
+        ctx.restore();
+      };
+      const vg = (col, top) => {
+        const gr = ctx.createLinearGradient(0, 0, 0, -fh * top), cs = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',';
+        gr.addColorStop(0, cs + '1)');
+        gr.addColorStop(.45, cs + '.9)');
+        gr.addColorStop(1, cs + '0)');
+        return gr;
       };
       ctx.globalCompositeOperation = 'source-over';
       ctx.save();
       ctx.translate(cx, cy + TILE * .5 + TILE * .02);
       ctx.scale(gk, gk);
-      const og = ctx.createLinearGradient(0, 0, 0, -fh), oc = 'rgba(' + bc[0] + ',' + bc[1] + ',' + bc[2] + ',';
-      og.addColorStop(0, oc + '1)');
-      og.addColorStop(.5, oc + '.95)');
-      og.addColorStop(.8, oc + '.5)');
-      og.addColorStop(1, oc + '0)');
       ctx.globalAlpha = inten;
-      ctx.fillStyle = og;
-      capsule(hw, fh, 0);
+      ctx.fillStyle = vg(bc, 1);
+      flame(1, 1);
       ctx.fill();
-      // 境界をなめらかにするため、少しずつ小さい形を重ねて色を移り変わらせる
-      ctx.fillStyle = sp.ring;
+      ctx.fillStyle = vg(yc, .82);
       for (let k = 0; k < 4; k++) {
         ctx.globalAlpha = inten * .45;
-        capsule(hw * (.95 - .12 * k / 3), TILE * (1.95 - .25 * k / 3), TILE * (.03 + .02 * k / 3));
+        flame(.9 - .1 * k / 3, .84 - .06 * k / 3);
         ctx.fill();
       }
-      ctx.fillStyle = '#fff';
-      for (let k = 0; k < 4; k++) {
-        ctx.globalAlpha = inten * .5;
-        capsule(hw * (.78 - .2 * k / 3), TILE * (1.4 - .2 * k / 3), TILE * (.06 + .04 * k / 3));
-        ctx.fill();
-      }
+      // 白い芯（炎の高さの5割）：ふちはまわりの色にとけ込む
       ctx.globalAlpha = inten;
-      capsule(hw * .5, TILE * 1.1, TILE * .1);
-      ctx.fill();
+      ctx.save();
+      ctx.translate(0, -TILE * .65);
+      ctx.scale(1, 2);
+      const wg = ctx.createRadialGradient(0, 0, 0, 0, 0, TILE * .3);
+      wg.addColorStop(0, 'rgba(255,255,255,1)');
+      wg.addColorStop(.7, 'rgba(255,255,255,1)');
+      wg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = wg;
+      ctx.fillRect(-TILE * .3, -TILE * .3, TILE * .6, TILE * .6);
+      ctx.restore();
       ctx.restore();
     }
   }

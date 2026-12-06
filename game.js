@@ -1172,7 +1172,7 @@ function renderEdMenuBody() {
     }));
     const ps = col1('プレイヤーの設定');
     const pd = document.createElement('div');
-    pd.style.cssText = 'display:flex;flex-direction:column;gap:calc(8 * var(--u));width:100%';
+    pd.style.cssText = 'display:flex;flex-direction:column;gap:calc(16 * var(--u));width:100%';
     const stLbl = 'font:var(--fw-b) calc(18 * var(--u)) system-ui,sans-serif;color:#8af';
     const spS = stepper('速さ', () => pset.speed, v => {
       pset.speed = v;
@@ -1354,27 +1354,8 @@ function renderEdMenuBody() {
     return;
   }
   if (edSub === 'oni') {
-    const oc = col1('青鬼の当たり判定');
-    oc.appendChild(btn('当たり判定を編集', colMode === 'oni', () => {
-      colMode = 'oni';
-      ctool = 1;
-      sysMode = '';
-      msg2('');
-      renderEd();
-      setEdMenu(false);
-    }));
-    const pr = col1('青鬼の設定');
-    pr.appendChild(oniParams(true));
-    const vb = col1('青鬼が消えるマス');
-    vb.appendChild(btn('消えるマスを編集', colMode === 'vn', () => {
-      colMode = 'vn';
-      ctool = GOAL;
-      sysMode = '';
-      msg2('');
-      renderEd();
-      setEdMenu(false);
-    }));
-    vb.appendChild(note('プレイ中は透明です。青鬼がこのマスに入ると、その青鬼は消えます（編集中だけ紫で表示）。ループ出現の青鬼を消したいときに使います。現在：' + vns.size + 'マス'));
+    const oc = col1('');
+    oc.appendChild(oniSysMenu());
     return;
   }
   const r2 = sec('');
@@ -6305,6 +6286,219 @@ function oniParams(wide) {
     renderEd();
     setEdMenu(false);
   }));
+  return d;
+}
+function oniSysMenu() {
+  const d = document.createElement('div');
+  d.style.cssText = 'display:flex;flex-direction:column;gap:calc(16 * var(--u));width:100%';
+  const re = () => {
+    renderEd();
+    renderEdMenu();
+  };
+  const tg = (label, on, fn) => {
+    const b = document.createElement('button');
+    b.className = 'tl' + (on ? ' on' : '');
+    b.textContent = label;
+    b.onclick = fn;
+    return b;
+  };
+  const row = () => {
+    const r = document.createElement('div');
+    r.style.cssText = 'display:flex;gap:calc(16 * var(--u));width:100%';
+    return r;
+  };
+  const rowOf = (a, b) => {
+    const r = document.createElement('div');
+    r.style.cssText = 'display:flex;gap:calc(16 * var(--u))';
+    a.style.cssText = 'flex:1 1 auto;text-align:left;padding:0 calc(12 * var(--u))';
+    b.style.cssText = 'flex:none;width:52px;padding:0';
+    r.append(a, b);
+    return r;
+  };
+  const hd = t => {
+    const h = document.createElement('div');
+    h.className = 'mh';
+    h.textContent = t;
+    return h;
+  };
+  const stp = (label, get, set, min, max, step) => {
+    const w = stepper(label, get, set, min, max, step, true);
+    w.firstChild.style.cssText = 'font:var(--fw-b) calc(18 * var(--u)) system-ui,sans-serif;color:#8af';
+    return w;
+  };
+  const go = (mode, tool) => () => {
+    colMode = mode;
+    ctool = tool;
+    sysMode = '';
+    msg2('');
+    renderEd();
+    setEdMenu(false);
+  };
+  d.appendChild(tg('青鬼を追加', colMode === 'ostart', go('ostart', START)));
+  d.appendChild(tg('当たり判定を編集', colMode === 'oni', go('oni', 1)));
+  d.appendChild(tg('青鬼が消えるマスを編集', colMode === 'vn', go('vn', GOAL)));
+  d.appendChild(hd('青鬼の画像'));
+  {
+    const b = tg('＋画像を追加' + (oniSk ? '（使用中：' + oniSk.name + '）' : ''), !!oniSk, () => openList('oni'));
+    d.appendChild(oniSk ? rowOf(b, tg('外す', false, () => {
+      delOniImg();
+      re();
+    })) : b);
+  }
+  d.appendChild(stp('速さ', () => oniSpeed, v => {
+    oniSpeed = v;
+    saveOniCfg();
+  }, ONI_SMIN, ONI_SMAX, .5));
+  d.appendChild(stp('出現時間', () => oniAt, v => {
+    oniAt = v;
+    saveOniCfg();
+  }, 0, 999, 1));
+  {
+    const lr = row();
+    const b1 = tg('一体出現', !oniLoop, () => {
+      oniLoop = 0;
+      saveOniCfg();
+      re();
+    });
+    const b2 = tg('無限出現', oniLoop === 1, () => {
+      oniLoop = 1;
+      saveOniCfg();
+      re();
+    });
+    lr.append(b1, b2);
+    d.appendChild(lr);
+    if (oniLoop)
+      d.appendChild(stp('ループ時間', () => oniLoopSec, v => {
+        oniLoopSec = v;
+        saveOniCfg();
+      }, 1, 999, 1));
+  }
+  {
+    const mr = row();
+    mr.appendChild(tg('追尾', oniMode === 0, () => {
+      oniMode = 0;
+      if (colMode === 'pat')
+        colMode = '';
+      saveOniCfg();
+      re();
+    }));
+    mr.appendChild(tg('巡回', oniMode === 1, () => {
+      oniMode = 1;
+      saveOniCfg();
+      re();
+    }));
+    d.appendChild(mr);
+    if (oniMode === 1)
+      d.appendChild(tg('矢印を編集', colMode === 'pat', go('pat', 1)));
+  }
+  d.appendChild(tg('壁貫通：' + (oniWall ? 'オン' : 'オフ'), oniWall === 1, () => {
+    oniWall = oniWall ? 0 : 1;
+    saveOniCfg();
+    re();
+  }));
+  d.appendChild(tg('弾幕：' + (dm.on ? 'オン' : 'オフ'), dm.on, () => {
+    dm.on = !dm.on;
+    saveDm();
+    re();
+  }));
+  if (dm.on) {
+    d.appendChild(hd('弾幕の画像'));
+    {
+      const b = tg('＋画像を追加' + (dmSk ? '（使用中：' + dmSk.name + '）' : ''), !!dmSk, () => openList('bullet'));
+      d.appendChild(dmSk ? rowOf(b, tg('外す', false, () => {
+        dmSk = null;
+        saveState();
+        re();
+      })) : b);
+    }
+    d.appendChild(hd('弾幕のSE'));
+    d.appendChild(sndRows({ list: dmSnds, sel: () => dm.snd,
+      pick: u => {
+        dm.snd = dm.snd === u.id ? '' : u.id;
+        saveDm();
+        if (dm.snd)
+          playDmSnd(dm.snd);
+        re();
+      },
+      rename: (u, n) => {
+        u.name = n;
+        saveDmSnds();
+      },
+      remove: u => removeDmSnd(u.id),
+      reorder: ids => {
+        reorderBy(dmSnds, ids);
+        saveDmSnds();
+      },
+      add: f => dmSndAdd(f), err: () => dmSndErr, rerender: re }));
+    d.appendChild(stp('弾幕の量', () => dm.n, v => {
+      dm.n = v;
+      saveDm();
+    }, 1, 36, 1));
+    d.appendChild(stp('弾幕の間隔（秒）', () => dm.i, v => {
+      dm.i = v;
+      saveDm();
+    }, .1, 10, .1));
+    d.appendChild(stp('弾幕の速さ（マス/秒）', () => dm.s, v => {
+      dm.s = v;
+      saveDm();
+    }, .5, 30, .5));
+    d.appendChild(tg('落雷：' + (dm.lt ? 'オン' : 'オフ'), dm.lt, () => {
+      dm.lt = !dm.lt;
+      saveDm();
+      re();
+    }));
+    if (dm.lt) {
+      d.appendChild(hd('落雷の色'));
+      const cl = document.createElement('div');
+      cl.style.cssText = 'display:flex;flex-wrap:wrap;gap:calc(10 * var(--u));width:100%';
+      LT_COLORS.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tl ltc' + (dm.lc === c ? ' sel' : '');
+        b.setAttribute('aria-label', c);
+        b.style.cssText = 'flex:none;width:calc(54 * var(--u))!important;height:calc(54 * var(--u))!important;padding:0;background:' + c + ';border-color:' + (dm.lc === c ? '#8af' : '#fff');
+        b.onclick = () => {
+          dm.lc = c;
+          saveDm();
+          re();
+        };
+        cl.appendChild(b);
+      });
+      d.appendChild(cl);
+      d.appendChild(hd('落雷のSE'));
+      d.appendChild(sndRows({ list: dmSnds, sel: () => dm.ls,
+        pick: u => {
+          dm.ls = dm.ls === u.id ? '' : u.id;
+          saveDm();
+          if (dm.ls)
+            playDmSnd(dm.ls);
+          re();
+        },
+        rename: (u, n) => {
+          u.name = n;
+          saveDmSnds();
+        },
+        remove: u => removeDmSnd(u.id),
+        reorder: ids => {
+          reorderBy(dmSnds, ids);
+          saveDmSnds();
+        },
+        add: f => dmSndAdd(f, true), err: () => dmSndErr, rerender: re }));
+      d.appendChild(stp('落雷の量', () => dm.ln, v => {
+        dm.ln = Math.round(v);
+        saveDm();
+      }, 1, 36, 1));
+      d.appendChild(stp('落雷の間隔（秒）', () => dm.li, v => {
+        dm.li = v;
+        saveDm();
+      }, .5, 10, .5));
+      d.appendChild(tg('炎の追加：' + (dm.lf ? 'オン' : 'オフ'), dm.lf, () => {
+        dm.lf = !dm.lf;
+        saveDm();
+        re();
+      }));
+    }
+  }
   return d;
 }
 function openList(t) {

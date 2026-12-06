@@ -43,7 +43,7 @@ const bullets = [];
 let dmT = 0, dmV = 0, dmSnds = [];
 const dm = { on: false, n: 16, i: 1.5, s: 4, snd: '', lt: false, ln: 8, lc: '#ff0', li: 1.5, lf: true };
 const LT_COLORS = ['#ff0', '#fa0', '#0ff', '#a0f', '#f0a', '#fff', '#0f0'];
-const LT_WARN = 1000, LT_FLASH = 700, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500;
+const LT_WARN = 1000, LT_FLASH = 800, LT_R = 5, LT_CYCLE = 1500, LT_SPREAD = 500, LT_FIRE = 2000, LT_KILL = 1500;
 const strikes = [];
 const DM_LIFE = 10000;
 const player = { x: 0 * TILE + HALF, y: 0 * TILE + HALF, tx: 0, ty: 0, moving: false, face: 0, anim: 0 };
@@ -5680,8 +5680,26 @@ function ltSprites(c) {
   fa.addColorStop(1, 'rgba(0,0,0,0)');
   fx.fillStyle = fa;
   fx.fillRect(0, 0, FW, FH);
+  const bm = document.createElement('canvas');
+  bm.width = 32;
+  bm.height = 128;
+  const bx2 = bm.getContext('2d'), bgr = bx2.createLinearGradient(0, 0, 32, 0), bl = ltMix(c, 255, .8);
+  bgr.addColorStop(0, ltRgba2(bl, 0));
+  bgr.addColorStop(.3, ltRgba2(bl, .7));
+  bgr.addColorStop(.5, 'rgba(255,255,255,.95)');
+  bgr.addColorStop(.7, ltRgba2(bl, .7));
+  bgr.addColorStop(1, ltRgba2(bl, 0));
+  bx2.fillStyle = bgr;
+  bx2.fillRect(0, 0, 32, 128);
+  bx2.globalCompositeOperation = 'destination-in';
+  const bvg = bx2.createLinearGradient(0, 0, 0, 128);
+  bvg.addColorStop(0, 'rgba(0,0,0,.05)');
+  bvg.addColorStop(.7, 'rgba(0,0,0,.7)');
+  bvg.addColorStop(1, 'rgba(0,0,0,1)');
+  bx2.fillStyle = bvg;
+  bx2.fillRect(0, 0, 32, 128);
   const lt = ltMix(c, 255, .78);
-  return ltCache[key] = { pc, fl: fcv, FW, FH, sm: sc, ring: ltRgba2(ltMix(c, 255, .4), 1), body: ltRgb(c), lite: 'rgb(' + lt[0] + ',' + lt[1] + ',' + lt[2] + ')' };
+  return ltCache[key] = { pc, bm, fl: fcv, FW, FH, sm: sc, ring: ltRgba2(ltMix(c, 255, .4), 1), body: ltRgb(c), lite: 'rgb(' + lt[0] + ',' + lt[1] + ',' + lt[2] + ')' };
 }
 function drawStrikes(camX, camY, marks) {
   if (!strikes.length)
@@ -5741,13 +5759,34 @@ function drawStrikes(camX, camY, marks) {
             bolt(br, TILE * .14, '#fff', colA * .9);
           }
         }
-        // 着弾の白い爆煙
-        ctx.globalAlpha = Math.max(0, 1 - p * 1.3);
-        for (let q = 0; q < 6; q++) {
-          const ang = ltRnd(s.seed, q + 5) * Math.PI * 2, dist = TILE * (.15 + ltRnd(s.seed, q + 15) * .65) * ease;
-          const px = cx + Math.cos(ang) * dist * 1.4, py = fy - TILE * .15 + Math.sin(ang) * dist * .6 - ease * TILE * .2;
-          const rr = TILE * (.4 + ltRnd(s.seed, q + 25) * .4) * (.4 + .6 * ease);
-          ctx.drawImage(sp.pc, px - rr, py - rr, rr * 2, rr * 2);
+        // 着弾後も残る、やわらかい光の柱（だんだん細く薄く）
+        const bwid = TILE * (1.0 - .55 * p);
+        ctx.globalAlpha = Math.max(0, 1 - p * 1.1) * .8;
+        ctx.drawImage(sp.bm, cx - bwid / 2, top, bwid, fy - top);
+        // 着弾の白い閃光
+        const fw2 = TILE * (1.4 + 1.2 * ease);
+        ctx.globalAlpha = Math.max(0, 1 - p * 2.6);
+        ctx.drawImage(sp.pc, cx - fw2 / 2, fy - fw2 * .4, fw2, fw2 * .8);
+        // 地面に広がる、細くギザギザした電気のすじ（約0.07秒ごとに形が変わる）
+        const fr2 = Math.floor(s.t / 70), fa = Math.max(0, 1 - p);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let ps = 0; ps < 2; ps++) {
+          ctx.beginPath();
+          for (let q = 0; q < 14; q++) {
+            const ang = (ltRnd(s.seed + fr2, q) - .5) * Math.PI * .9 + (q % 2 ? 0 : Math.PI), len = TILE * (.6 + ltRnd(s.seed + fr2, q + 30) * 1.3) * ease;
+            let x2 = cx, y2 = fy - ltRnd(s.seed + fr2, q + 60) * TILE * .2;
+            ctx.moveTo(x2, y2);
+            for (let j = 1; j <= 4; j++) {
+              x2 += Math.cos(ang) * len / 4 + (ltRnd(s.seed + fr2, q * 7 + j) - .5) * TILE * .25;
+              y2 += Math.sin(ang) * len / 4 * .5 + (ltRnd(s.seed + fr2, q * 7 + j + 90) - .5) * TILE * .3;
+              ctx.lineTo(x2, y2);
+            }
+          }
+          ctx.lineWidth = ps ? 1.3 : 4;
+          ctx.strokeStyle = ps ? '#fff' : sp.lite;
+          ctx.globalAlpha = fa * (ps ? 1 : .35);
+          ctx.stroke();
         }
         // 地面を走る衝撃と火花
         ctx.globalAlpha = Math.max(0, 1 - p) * .9;
@@ -7052,7 +7091,6 @@ function renderMaps() {
   const play = mKind === 'play';
   $('maps').querySelector('.tt').textContent = play ? 'プレイするマップ' : '作成したマップ';
   $('mNew').style.display = play ? 'none' : '';
-  $('mImport').style.display = play ? 'none' : '';
   $('maps').classList.add('pl');
   if (!maps.length) {
     const d = document.createElement('div');
@@ -7398,127 +7436,6 @@ $('mList').addEventListener('change', e => {
   saveMeta();
   updHomeName();
 });
-// 書き出したステージ（.json）を読み込んで、新しいマップとして追加する
-async function importStage(file) {
-  const msg = $('mMsg');
-  msg.textContent = 'ステージを読み込み中…';
-  await new Promise(r => setTimeout(r, 30));
-  try {
-    const p = JSON.parse(await file.text());
-    if (!p || p.app !== 'aooni_maker_stage' || !p.map || typeof p.map !== 'object')
-      throw new Error('ステージのファイルではありません');
-    await saveMap();
-    // マップ画像：番号がかぶらないよう付け替える
-    const idMap = {};
-    let nid = mapImgs.reduce((a, m) => Math.max(a, m.id), 0);
-    for (const it of (p.mapImgs || [])) {
-      if (!it || !it.data)
-        continue;
-      try {
-        const blob = dataUrlToBlob(it.data), img = await loadImageFromBlob(blob);
-        nid++;
-        mapImgs.push(mapEntry(nid, img, blob));
-        idMap[it.id] = nid;
-      }
-      catch (e) {
-      }
-    }
-    const doc = p.map;
-    if (Array.isArray(doc.lay))
-      doc.lay.forEach(Ly => Array.isArray(Ly) && Ly.forEach(c => {
-        if (Array.isArray(c) && idMap[c[2]] != null)
-          c[2] = idMap[c[2]];
-      }));
-    // スキン・青鬼・弾幕：同じものが無ければ追加（今使っているものは変えない）
-    let addedSkin = false;
-    for (const s of (p.skins || [])) {
-      if (!s || !s.data || skins.some(q => sid(q) === s.id))
-        continue;
-      try {
-        const blob = dataUrlToBlob(s.data), img = await loadImageFromBlob(blob), cat = (s.cat === 'oni' || s.cat === 'bullet') ? s.cat : 'skin';
-        skins.push({ id: s.id || newSid(), img, blob, name: s.name || '名前なし', cat, scale: s.scale || 1, hb: s.hb || 0, fav: 0, sheet: cat === 'bullet' ? null : (cat === 'oni' ? sheetOK(img) : analyze(img)) });
-        addedSkin = true;
-      }
-      catch (e) {
-      }
-    }
-    if (addedSkin) {
-      await saveState();
-      renderList();
-    }
-    // サウンド：同じものが無ければ追加（選択中のものは変えない）
-    let addedSnd = false;
-    for (const [k] of SND_CATS) {
-      const o = (p.snds || {})[k];
-      if (o && o.data && !sndLib[k].list.some(u => u.id === o.id)) {
-        sndLib[k].list.push({ id: String(o.id), name: o.name || '名前なし', blob: dataUrlToBlob(o.data) });
-        addedSnd = true;
-      }
-    }
-    if (addedSnd)
-      saveSnd();
-    let addedDm = false;
-    for (const u of (p.dmSnds || [])) {
-      if (!u || !u.data || dmSnds.some(q => q.id === u.id))
-        continue;
-      try {
-        const blob = dataUrlToBlob(u.data), buf = await audioCtx().decodeAudioData(await blob.arrayBuffer());
-        dmSnds.push({ id: u.id, name: u.name || '名前なし', blob, buf });
-        addedDm = true;
-      }
-      catch (e) {
-      }
-    }
-    if (addedDm)
-      saveDmSnds();
-    // ギミック画像（全マップ共通）：まだ何も設定していない時だけ取り込む
-    const gm = p.gim;
-    if (gm && !swImg && !stImg && !ppImg && !jlist.some(o => o)) {
-      if (gm.ji)
-        setJimgs(gm.ji);
-      if (gm.si)
-        setSimg(gm.si);
-      if (gm.sti)
-        setStimg(gm.sti);
-      if (gm.pi)
-        setPpimg(gm.pi);
-      gimSave();
-    }
-    // 新しいマップとして追加
-    const id = maps.reduce((a, x) => Math.max(a, x.id), 0) + 1, base = String(p.name || 'ステージ').slice(0, 20);
-    let name = base, n = 2;
-    while (maps.some(x => x.name === name))
-      name = base.slice(0, 16) + '(' + n++ + ')';
-    maps.push({ id, name, w: doc.w || DEFSZ, h: doc.h || DEFSZ });
-    await dbPut('map:' + id, doc);
-    await saveMap();
-    await saveMeta();
-    msg.textContent = 'ステージを読み込みました（' + name + '）';
-  }
-  catch (err) {
-    console.warn(err);
-    msg.textContent = 'ステージを読み込めませんでした（' + (err && err.message ? err.message : '不明なエラー') + '）';
-  }
-}
-$('mImport').onclick = () => {
-  if (!mBusy)
-    $('mFile').click();
-};
-$('mFile').onchange = async (e) => {
-  const f = e.target.files[0];
-  e.target.value = '';
-  if (!f || mBusy)
-    return;
-  mBusy = true;
-  try {
-    await importStage(f);
-  }
-  finally {
-    mBusy = false;
-  }
-  renderMaps();
-  $('mList').scrollTop = 1e6;
-};
 $('mNew').onclick = async () => {
   if (mBusy)
     return;

@@ -5767,19 +5767,24 @@ function drawStrikes(camX, camY, marks) {
         const fw2 = TILE * (1.4 + 1.2 * ease);
         ctx.globalAlpha = Math.max(0, 1 - p * 2.6);
         ctx.drawImage(sp.pc, cx - fw2 / 2, fy - fw2 * .4, fw2, fw2 * .8);
-        // 地面に広がる、細くギザギザした電気のすじ（約0.07秒ごとに形が変わる）
+        // 落ちた場所の上側に飛びかう、細くギザギザした電気のすじ（約0.07秒ごとに形が変わる）
         const fr2 = Math.floor(s.t / 70), fa = Math.max(0, 1 - p);
+        ctx.globalAlpha = fa * .22;
+        for (let q = 0; q < 5; q++) {
+          const hx = cx + (ltRnd(s.seed, q + 120) - .5) * TILE * 3.2 * ease, hy = fy - TILE * (.9 + ltRnd(s.seed, q + 130) * 1.8) * ease, hr = TILE * (1 + ltRnd(s.seed, q + 140)) * ease;
+          ctx.drawImage(sp.pc, hx - hr, hy - hr * .7, hr * 2, hr * 1.4);
+        }
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         for (let ps = 0; ps < 2; ps++) {
           ctx.beginPath();
-          for (let q = 0; q < 14; q++) {
-            const ang = (ltRnd(s.seed + fr2, q) - .5) * Math.PI * .9 + (q % 2 ? 0 : Math.PI), len = TILE * (.6 + ltRnd(s.seed + fr2, q + 30) * 1.3) * ease;
-            let x2 = cx, y2 = fy - ltRnd(s.seed + fr2, q + 60) * TILE * .2;
+          for (let q = 0; q < 22; q++) {
+            const dir = q % 2 ? 1 : -1, len = TILE * (.7 + ltRnd(s.seed + fr2, q + 30) * 1.7) * ease;
+            let x2 = cx + (ltRnd(s.seed + fr2, q + 10) - .5) * TILE * .8, y2 = fy - TILE * (.3 + ltRnd(s.seed + fr2, q + 60) * 2.9) * ease;
             ctx.moveTo(x2, y2);
-            for (let j = 1; j <= 4; j++) {
-              x2 += Math.cos(ang) * len / 4 + (ltRnd(s.seed + fr2, q * 7 + j) - .5) * TILE * .25;
-              y2 += Math.sin(ang) * len / 4 * .5 + (ltRnd(s.seed + fr2, q * 7 + j + 90) - .5) * TILE * .3;
+            for (let j = 1; j <= 5; j++) {
+              x2 += dir * len / 5 * (.5 + ltRnd(s.seed + fr2, q * 9 + j));
+              y2 += (ltRnd(s.seed + fr2, q * 9 + j + 90) - .5) * TILE * .5;
               ctx.lineTo(x2, y2);
             }
           }
@@ -5797,10 +5802,11 @@ function drawStrikes(camX, camY, marks) {
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        for (let q = 0; q < 10; q++) {
-          const a = ltRnd(s.seed, q + 70) * Math.PI * 2, r0 = TILE * (.3 + ltRnd(s.seed, q + 90) * 1.6) * ease, l = TILE * .22;
-          ctx.moveTo(cx + Math.cos(a) * r0, fy + Math.sin(a) * r0 * .7);
-          ctx.lineTo(cx + Math.cos(a) * (r0 + l), fy + Math.sin(a) * (r0 + l) * .7);
+        for (let q = 0; q < 16; q++) {
+          const a = ltRnd(s.seed, q + 70) * Math.PI * 2, l = TILE * (.15 + ltRnd(s.seed, q + 100) * .2);
+          const sx = cx + (ltRnd(s.seed, q + 90) - .5) * TILE * 5 * ease, sy = fy - ltRnd(s.seed, q + 110) * TILE * 3 * ease;
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l * .7);
         }
         ctx.stroke();
       }
